@@ -1,1 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AbeduTech — Coaching Management Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .hero-bg {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4f46e5 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
 
+    <!-- Navbar -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-fuchsia-600 text-white flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-graduation-cap text-sm"></i>
+                </div>
+                <span class="text-lg font-extrabold text-slate-900 tracking-tight">AbeduTech</span>
+            </div>
+            <nav class="hidden sm:flex items-center gap-6 text-xs font-semibold text-slate-600">
+                <a href="#features" class="hover:text-indigo-600 transition">Features</a>
+                <a href="#how-it-works" class="hover:text-indigo-600 transition">How It Works</a>
+                <a href="#contact" class="hover:text-indigo-600 transition">Get in Touch</a>
+            </nav>
+            <a href="#contact" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                Request Demo
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-bg text-white py-20 sm:py-28 px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto text-center space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-indigo-100 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                All-in-One Cloud Coaching Portal
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+                Manage Your Coaching Center <span class="text-amber-300">Smarter &amp; Faster</span>
+            </h1>
+            <p class="text-sm sm:text-base text-indigo-100 max-w-2xl mx-auto leading-relaxed">
+                Complete digital management for students, batches, monthly fee tracking, instant printable receipts, WhatsApp fee reminders, and real-time multi-device sync.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a href="#contact" class="px-6 py-3 bg-white text-indigo-700 hover:bg-indigo-50 text-sm font-bold rounded-xl shadow-lg transition">
+                    <i class="fa-solid fa-paper-plane mr-2"></i>Get Your Own Portal
+                </a>
+                <a href="https://wa.me/919811923543?text=Hi%2C%20I%20want%20to%20know%20more%20about%20the%20Coaching%20Management%20Portal." target="_blank" class="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl shadow-lg transition">
+                    <i class="fa-brands fa-whatsapp mr-2"></i>WhatsApp (98119 23543)
+                </a>
+                <a href="https://wa.me/917004548092?text=Hi%2C%20I%20want%20to%20know%20more%20about%20the%20Coaching%20Management%20Portal." target="_blank" class="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl shadow-lg transition">
+                    <i class="fa-brands fa-whatsapp mr-2"></i>WhatsApp (70045 48092)
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-16 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Everything Your Institute Needs</h2>
+            <p class="text-sm text-slate-500 mt-2">Built specifically for Indian coaching classes, tuition centers, and academies.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-user-graduate text-lg"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 mb-1.5">Student &amp; Batch Management</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">Enroll students, track Father's name &amp; contact details, bulk import from Excel, and promote classes with one click.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-indian-rupee-sign text-lg"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 mb-1.5">Smart Fee Tracking &amp; Invoices</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">Track Paid, Partial Paid, Due &amp; Overdue statuses. Generate printable PDF fee receipts with your institute logo and watermark.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 mb-1.5">One-Click WhatsApp Reminders</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">Send polite fee reminders directly to parents' WhatsApp with custom cooldown rules per class or batch.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-cloud text-lg"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 mb-1.5">Real-Time Cloud Sync</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">Powered by Firebase Firestore so updates made on one laptop appear instantly on every other device.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="w-11 h-11 rounded-xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-shield-halved text-lg"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 mb-1.5">Role-Based Staff Access</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">Separate logins and permissions for Administrator, Director, and Teachers with SHA-256 password security &amp; Google Sign-In.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-file-excel text-lg"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 mb-1.5">Custom Reports &amp; Excel Backup</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">Filter fees by month or custom date range and export clean Excel (.xlsx) reports and full database backups anytime.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="bg-white border-y border-slate-200 py-16 px-4 sm:px-6">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Get Started in 3 Simple Steps</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                <div class="p-5">
+                    <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-extrabold flex items-center justify-center mx-auto mb-3">1</div>
+                    <h3 class="font-bold text-slate-900 mb-1">Share Your Institute Name</h3>
+                    <p class="text-xs text-slate-500">Send us your coaching name, logo, and tagline via the form below or WhatsApp.</p>
+                </div>
+                <div class="p-5">
+                    <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-extrabold flex items-center justify-center mx-auto mb-3">2</div>
+                    <h3 class="font-bold text-slate-900 mb-1">We Set Up Your Custom Link</h3>
+                    <p class="text-xs text-slate-500">Get your private portal URL like <code>mycustomdomain.in/yourcoaching</code> with isolated data.</p>
+                </div>
+                <div class="p-5">
+                    <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-extrabold flex items-center justify-center mx-auto mb-3">3</div>
+                    <h3 class="font-bold text-slate-900 mb-1">Start Managing Effortlessly</h3>
+                    <p class="text-xs text-slate-500">Add your classes, import students from Excel, and start collecting fees right away.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact / Get in Touch Section -->
+    <section id="contact" class="py-16 sm:py-20 px-4 sm:px-6 max-w-5xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 bg-white p-6 sm:p-10 rounded-3xl border border-slate-200 shadow-sm">
+            <!-- Left Info -->
+            <div class="lg:col-span-2 space-y-6">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Get in Touch</h2>
+                    <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                        Interested in getting this portal for your coaching institute? Reach out directly or send us your query.
+                    </p>
+                </div>
+                <div class="space-y-4 text-xs">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-400 font-semibold">Mobile / WhatsApp</p>
+                            <div class="flex flex-col gap-1 mt-0.5">
+                                <div class="flex items-center gap-2">
+                                    <a href="tel:+919811923543" class="text-sm font-bold text-slate-900 hover:text-indigo-600">+91 98119 23543</a>
+                                    <a href="https://wa.me/919811923543?text=Hi%2C%20I%20want%20to%20know%20more%20about%20the%20Coaching%20Management%20Portal." target="_blank" title="Chat on WhatsApp" class="text-emerald-600 hover:text-emerald-700 text-sm"><i class="fa-brands fa-whatsapp"></i></a>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <a href="tel:+917004548092" class="text-sm font-bold text-slate-900 hover:text-indigo-600">+91 70045 48092</a>
+                                    <a href="https://wa.me/917004548092?text=Hi%2C%20I%20want%20to%20know%20more%20about%20the%20Coaching%20Management%20Portal." target="_blank" title="Chat on WhatsApp" class="text-emerald-600 hover:text-emerald-700 text-sm"><i class="fa-brands fa-whatsapp"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-400 font-semibold">Email Address</p>
+                            <!-- अपना ईमेल आईडी यहाँ बदलें -->
+                            <a href="mailto:info.abedutech@gmail.com" class="text-sm font-bold text-slate-900 hover:text-indigo-600 break-all">info.abedutech@gmail.com</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Contact Form (Powered by FormSubmit - Zero Backend Needed!) -->
+            <form action="https://formsubmit.co/info.abedutech@gmail.com" method="POST" class="lg:col-span-3 space-y-4 text-xs">
+                <!-- FormSubmit Settings -->
+                <input type="hidden" name="_subject" value="New Inquiry from Coaching Portal Website!">
+                <input type="hidden" name="_captcha" value="false">
+                <input type="hidden" name="_template" value="table">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Your Name *</label>
+                        <input required name="name" type="text" placeholder="Enter your name" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Mobile Number *</label>
+                        <input required name="phone" type="tel" placeholder="+91 XXXXX XXXXX" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Your Email ID *</label>
+                    <input required name="email" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Your Query / Coaching Name *</label>
+                    <textarea required name="message" rows="4" placeholder="Tell us about your coaching center or your question..." class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow-md transition">
+                    <i class="fa-solid fa-paper-plane mr-2"></i>Send Message
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white py-6 px-4 text-center text-xs text-slate-500">
+        &copy; 2026 AbeduTech. All rights reserved.
+    </footer>
+
+</body>
+</html>
