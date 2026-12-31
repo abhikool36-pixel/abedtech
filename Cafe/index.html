@@ -1,1 +1,2504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cafe Billing &amp; Management Portal — Vibrant POS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+    }
 
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.12), transparent 36%),
+        radial-gradient(circle at 100% 10%, rgba(236, 72, 153, 0.11), transparent 34%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.10), transparent 42%),
+        var(--bg-canvas);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #eef2ff;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #6366f1, #ec4899);
+      border-radius: 9999px;
+    }
+
+    .kpi-tile {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .kpi-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(79, 70, 229, 0.35);
+      border-color: #6366f1;
+    }
+    .kpi-tile:active {
+      transform: scale(0.97);
+    }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #print-area, #print-area * {
+        visibility: visible !important;
+      }
+      #print-area {
+        display: block !important;
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 80mm !important;
+        max-width: 100% !important;
+        padding: 8px !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-600 text-white shadow-lg no-print">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div id="mobile-logo-box" class="w-9 h-9 rounded-xl bg-amber-300 text-slate-900 flex items-center justify-center font-black text-lg shadow overflow-hidden shrink-0">☕</div>
+      <div class="min-w-0">
+        <h1 id="mobile-cafe-name" class="text-sm font-extrabold leading-tight truncate">Chroma Cafe POS</h1>
+        <p class="text-[11px] text-indigo-100 truncate">Offline + Cloud Sync</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="mobile-net-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-400 text-slate-950">Online</span>
+      <button type="button" onclick="toggleSidebar()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <!-- Sidebar Backdrop (Mobile) -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/55 z-30 hidden lg:hidden no-print"></div>
+
+  <!-- Vibrant Multicolor Sidebar -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 bg-gradient-to-b from-slate-950 via-indigo-950 to-purple-950 text-white flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shadow-2xl no-print">
+    <div class="p-5 overflow-y-auto space-y-5">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 pb-4 border-b border-white/15">
+        <div id="sidebar-logo-box" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-pink-500 to-indigo-500 text-slate-950 flex items-center justify-center text-2xl font-black shadow-lg overflow-hidden shrink-0">
+          ☕
+        </div>
+        <div class="min-w-0 flex-1">
+          <h1 id="sidebar-cafe-name" class="text-base font-black tracking-tight truncate">Chroma Cafe POS</h1>
+          <p id="sidebar-cafe-tagline" class="text-[11px] text-indigo-200 truncate">Vibrant Offline-First Suite</p>
+        </div>
+        <button type="button" onclick="openSignInModal()" title="Switch Operator / Sign-In View" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold">🔑</button>
+      </div>
+
+      <!-- Network & Queue Pill -->
+      <div class="rounded-2xl bg-white/10 border border-white/15 p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-indigo-100">Connection</span>
+          <span id="sidebar-net-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-400 text-slate-950">
+            <span class="w-2 h-2 rounded-full bg-slate-950"></span> Online
+          </span>
+        </div>
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-indigo-200">Sync Queue</span>
+          <span id="sidebar-queue-count" class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-bold">0 pending</span>
+        </div>
+        <button type="button" onclick="syncOfflineQueue()" class="w-full py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-extrabold text-xs hover:opacity-95 transition">
+          🔄 Sync Now
+        </button>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav class="space-y-1.5" aria-label="Primary navigation">
+        <button type="button" onclick="switchSection('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-lg">
+          <span class="text-lg">📊</span>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" onclick="switchSection('billing')" id="nav-billing" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition text-indigo-100 hover:bg-white/10">
+          <span class="text-lg">🧾</span>
+          <span>Billing (POS)</span>
+        </button>
+
+        <button type="button" onclick="switchSection('settings')" id="nav-settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition text-indigo-100 hover:bg-white/10">
+          <span class="text-lg">⚙️</span>
+          <span>Settings</span>
+        </button>
+
+        <!-- Admin Panel with Sub-tabs -->
+        <div class="pt-2">
+          <div class="px-3 pb-1 text-[11px] font-extrabold uppercase tracking-wider text-pink-300">Admin Panel</div>
+          <div class="space-y-1">
+            <button type="button" onclick="switchSection('admin-users')" id="nav-admin-users" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold transition text-indigo-100 hover:bg-white/10">
+              <span>👥</span>
+              <span>Users &amp; Roles</span>
+            </button>
+            <button type="button" onclick="switchSection('admin-database')" id="nav-admin-database" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold transition text-indigo-100 hover:bg-white/10">
+              <span>🗄️</span>
+              <span>Database</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Active Operator Footer -->
+    <div class="p-4 m-3 rounded-2xl bg-white/10 border border-white/15 text-xs space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-indigo-200">Active Operator</span>
+        <span id="active-operator-label" class="font-extrabold text-amber-300">Aarav (Owner)</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-indigo-200">Date</span>
+        <span id="sidebar-date" class="font-semibold text-white">--</span>
+      </div>
+      <button type="button" onclick="logoutOperator()" class="w-full py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-extrabold text-xs transition">
+        🚪 Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <!-- Toast Notification -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-slate-950 text-white px-5 py-3.5 shadow-2xl border-2 border-pink-500 text-sm font-semibold flex items-center gap-3 no-print">
+      <span id="toast-icon" class="text-lg">✨</span>
+      <span id="toast-text">Updated</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 1. DASHBOARD SECTION                                      -->
+    <!-- ========================================================= -->
+    <section id="section-dashboard" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-indigo-700 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+            Dashboard Overview
+          </h2>
+          <p class="text-sm text-slate-600">Live daily income, expenditure, total sell, and top-selling item</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" onclick="openExpenseModal()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white text-sm font-bold shadow-md hover:opacity-95 transition">
+            + Add Expenditure
+          </button>
+          <button type="button" onclick="switchSection('billing')" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-sm font-bold shadow-md hover:opacity-95 transition">
+            🧾 Go to Billing
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Requested KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-5 shadow-lg shadow-emerald-500/20">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">Income</span>
+            <span class="text-2xl">💚</span>
+          </div>
+          <p id="kpi-income" class="mt-4 text-3xl font-black">₹0</p>
+          <p class="mt-1 text-xs text-emerald-50/90">Today's gross revenue</p>
+        </div>
+
+        <div class="rounded-3xl bg-gradient-to-br from-rose-500 to-pink-600 text-white p-5 shadow-lg shadow-rose-500/20">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">Expenditure</span>
+            <span class="text-2xl">🔥</span>
+          </div>
+          <p id="kpi-expenditure" class="mt-4 text-3xl font-black">₹0</p>
+          <p class="mt-1 text-xs text-rose-50/90">Today's expenses</p>
+        </div>
+
+        <div class="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white p-5 shadow-lg shadow-indigo-600/20">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">Total Sell</span>
+            <span class="text-2xl">🛍️</span>
+          </div>
+          <p id="kpi-total-sell" class="mt-4 text-3xl font-black">0 Bills</p>
+          <p id="kpi-net-balance" class="mt-1 text-xs text-indigo-100">Net Balance: ₹0</p>
+        </div>
+
+        <div class="rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-pink-500 text-slate-950 p-5 shadow-lg shadow-amber-500/25">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black uppercase tracking-wider bg-white/40 px-3 py-1 rounded-full">Top Selling Item</span>
+            <span class="text-2xl">🏆</span>
+          </div>
+          <p id="kpi-top-item" class="mt-4 text-xl font-black truncate">--</p>
+          <p id="kpi-top-meta" class="mt-1 text-xs font-bold text-slate-900/80">0 sold today</p>
+        </div>
+      </div>
+
+      <!-- Recent Bills & Top Selling Breakdown -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <div class="xl:col-span-5 rounded-3xl bg-white p-6 border border-indigo-100 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Top Selling Breakdown</h3>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">Today</span>
+          </div>
+          <div id="dash-top-list" class="space-y-3"></div>
+        </div>
+
+        <div class="xl:col-span-7 rounded-3xl bg-white p-6 border border-indigo-100 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Recent Bills</h3>
+            <button type="button" onclick="switchSection('admin-database')" class="text-xs font-bold text-indigo-600 hover:underline">Open Database →</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-slate-100 text-xs text-slate-500">
+                  <th class="py-2.5 pr-3">Bill / Token</th>
+                  <th class="py-2.5 px-3">Time</th>
+                  <th class="py-2.5 px-3">Items</th>
+                  <th class="py-2.5 pl-3 text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-bills" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. BILLING SECTION (SMALL KPI TILES + SETTLE NOW + PREVIEW) -->
+    <!-- ========================================================= -->
+    <section id="section-billing" class="hidden space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-indigo-700 via-pink-600 to-amber-500 bg-clip-text text-transparent">
+            Billing Counter
+          </h2>
+          <p class="text-sm text-slate-600">Compact KPI menu tiles, live invoice preview, table token &amp; Settle Now</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="billing-search" oninput="renderBillingTiles()" type="text" placeholder="Search item..." class="px-3.5 py-2 rounded-2xl border border-indigo-200 bg-white text-sm w-44 sm:w-56" />
+          <button type="button" onclick="openSettleModal()" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 text-slate-950 text-sm font-black shadow-md hover:opacity-95 transition">
+            ⚡ Settle Now
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Chips -->
+      <div id="billing-categories" class="flex flex-wrap gap-2"></div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Small KPI Grid -->
+        <div class="xl:col-span-7 rounded-3xl bg-white p-4 sm:p-5 border border-indigo-100 shadow-sm">
+          <div id="billing-kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- Invoice Preview -->
+        <div class="xl:col-span-5 rounded-3xl bg-white border border-pink-100 shadow-lg overflow-hidden">
+          <div class="p-5 bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-600 text-white">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 id="inv-title" class="text-lg font-black">Chroma Cafe POS</h3>
+                <p id="inv-meta" class="text-xs text-indigo-100">Invoice Preview</p>
+              </div>
+              <div class="text-right space-y-1">
+                <label class="block text-[10px] uppercase font-bold text-amber-200">Table / Token</label>
+                <input id="inv-token-input" type="text" value="TB-01" class="w-24 px-2.5 py-1 rounded-xl bg-white/20 text-white font-black text-center text-sm border border-white/30 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+              <div class="flex rounded-xl bg-black/20 p-1">
+                <button type="button" onclick="setOrderMode('Dine-In')" id="mode-dine" class="flex-1 py-1 rounded-lg font-extrabold bg-amber-300 text-slate-950">Dine-In</button>
+                <button type="button" onclick="setOrderMode('Takeaway')" id="mode-take" class="flex-1 py-1 rounded-lg font-bold text-white">Takeaway</button>
+              </div>
+              <input id="inv-phone" type="tel" placeholder="WhatsApp # (optional)" class="px-3 py-1.5 rounded-xl bg-black/20 text-white placeholder-white/60 border border-white/20 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="p-5 space-y-4 relative overflow-hidden">
+            <div id="inv-watermark-layer" class="pointer-events-none select-none absolute inset-0 flex items-center justify-center opacity-10 z-0 overflow-hidden"></div>
+
+            <div class="relative z-10 space-y-4">
+              <div id="inv-items-list" class="max-h-64 overflow-y-auto divide-y divide-slate-100 pr-1">
+                <p class="py-8 text-center text-sm text-slate-400">Tap any KPI tile to add items.</p>
+              </div>
+
+              <div class="pt-3 border-t border-dashed border-slate-200 space-y-2 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-slate-600">Subtotal</span>
+                  <span id="inv-subtotal" class="font-bold">₹0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
+                    <input id="inv-gst" type="checkbox" onchange="renderInvoicePreview()" class="rounded accent-indigo-600 w-4 h-4" />
+                    <span id="inv-gst-label">GST (5%)</span>
+                  </label>
+                  <span id="inv-gst-val" class="font-semibold">₹0</span>
+                </div>
+                <div class="flex justify-between items-center gap-2">
+                  <span class="text-slate-600">Discount (₹)</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="applyTodayDiscountOverride()" class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-extrabold hover:bg-amber-200" title="Set Today's Discount Override">Today's Rule</button>
+                    <input id="inv-discount" type="number" min="0" value="0" oninput="renderInvoicePreview()" class="w-24 px-2 py-1 rounded-xl border border-slate-200 text-right font-bold" />
+                  </div>
+                </div>
+                <div class="flex justify-between pt-2 border-t border-slate-200 text-lg font-black text-slate-900">
+                  <span>Grand Total</span>
+                  <span id="inv-total" class="text-indigo-700">₹0</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="saveAndPrintInvoice()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-sm font-extrabold shadow-md hover:opacity-95 transition">
+                  💾 Save &amp; Print
+                </button>
+                <button type="button" onclick="printTableToken()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-sm font-black shadow-md hover:opacity-95 transition">
+                  🎫 Token
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <button type="button" onclick="shareInvoiceWhatsApp()" class="text-xs font-extrabold text-emerald-700 hover:underline">💬 Share WhatsApp</button>
+                <button type="button" onclick="clearCart()" class="text-xs font-bold text-rose-600 hover:underline">Clear Cart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. SETTINGS SECTION (4 TOP SUB-TABS)                      -->
+    <!-- ========================================================= -->
+    <section id="section-settings" class="hidden space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-purple-700 via-pink-600 to-amber-500 bg-clip-text text-transparent">
+            Settings Hub
+          </h2>
+          <p class="text-sm text-slate-600">Cafe Menu, GST &amp; Cafe Branding, Billing Rules, and Receipt/Sync Preferences</p>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border border-purple-100 shadow-sm" role="tablist">
+          <button type="button" onclick="switchSettingsTab('menu')" id="set-tab-menu" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow">
+            ☕ Cafe Menu Settings
+          </button>
+          <button type="button" onclick="switchSettingsTab('gst-cafe')" id="set-tab-gst-cafe" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50">
+            🏛️ GST &amp; Cafe Settings
+          </button>
+          <button type="button" onclick="switchSettingsTab('billing')" id="set-tab-billing" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50">
+            🧾 Billing Settings
+          </button>
+          <button type="button" onclick="switchSettingsTab('general')" id="set-tab-general" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50">
+            ⚡ General &amp; Sync
+          </button>
+          <button type="button" onclick="switchSettingsTab('export')" id="set-tab-export" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50">
+            📤 Export
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-Tab 1: Cafe Menu Settings -->
+      <div id="set-panel-menu" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 rounded-3xl bg-white p-6 border border-purple-100 shadow-sm space-y-4">
+          <h3 id="settings-form-title" class="text-lg font-extrabold text-slate-900">Add Menu Item</h3>
+          <input type="hidden" id="set-item-id" />
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Item Name</label>
+            <input id="set-item-name" type="text" placeholder="e.g. Caramel Macchiato" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Price (₹)</label>
+              <input id="set-item-price" type="number" min="1" placeholder="150" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Emoji</label>
+              <input id="set-item-emoji" type="text" value="☕" maxlength="4" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Category</label>
+            <select id="set-item-cat" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm bg-white">
+              <option value="Coffee & Tea">Coffee &amp; Tea</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Burgers & Sandwiches">Burgers &amp; Sandwiches</option>
+              <option value="Desserts">Desserts</option>
+              <option value="Beverages">Beverages</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-700">
+            <input id="set-item-available" type="checkbox" checked class="accent-emerald-600 w-4 h-4" />
+            Available on Billing KPI Grid
+          </label>
+          <div class="flex gap-2">
+            <button type="button" onclick="saveMenuItemFromSettings()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-pink-600 text-white font-extrabold text-sm shadow">
+              Save Item
+            </button>
+            <button type="button" onclick="resetSettingsForm()" class="px-4 py-3 rounded-2xl bg-slate-100 text-slate-800 font-bold text-sm">Reset</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 rounded-3xl bg-white p-6 border border-purple-100 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-slate-900">Menu Items (<span id="settings-item-count">0</span>)</h3>
+            <div class="flex items-center gap-2">
+              <input id="settings-menu-search" oninput="renderSettings()" type="text" placeholder="Filter menu..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs" />
+              <button type="button" onclick="restoreDefaultMenu()" class="text-xs font-bold text-indigo-600 hover:underline">Restore Defaults</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-slate-100 text-xs text-slate-500">
+                  <th class="py-2.5 pr-3">Item</th>
+                  <th class="py-2.5 px-3">Category</th>
+                  <th class="py-2.5 px-3">Price</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 pl-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="settings-menu-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab 2: GST & Cafe Settings -->
+      <div id="set-panel-gst-cafe" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <div class="xl:col-span-7 rounded-3xl bg-white p-6 border border-indigo-100 shadow-sm space-y-5">
+          <h3 class="text-lg font-extrabold text-slate-900">GST &amp; Cafe Identity</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Cafe Name</label>
+              <input id="set-cafe-name" type="text" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">GSTIN / Tax ID</label>
+              <input id="set-cafe-gstin" type="text" placeholder="e.g. 07AAAAA0000A1Z5" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tagline</label>
+              <input id="set-cafe-tagline" type="text" placeholder="Freshly brewed happiness" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Phone / Contact</label>
+              <input id="set-cafe-phone" type="text" placeholder="+91 98XXX XXXXX" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Cafe Address</label>
+              <input id="set-cafe-address" type="text" placeholder="Shop 12, Main Market, New Delhi" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-4">
+            <h4 class="text-sm font-black text-slate-900">Logos, Poster &amp; Invoice Watermark</h4>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-slate-800">Cafe Logo</span>
+                  <button type="button" onclick="clearBrandAsset('cafeLogo')" class="text-[11px] font-bold text-rose-600 hover:underline">Clear</button>
+                </div>
+                <input type="file" accept="image/*" onchange="handleBrandUpload(event, 'cafeLogo')" class="block w-full text-xs" />
+                <div id="preview-cafeLogo" class="h-14 rounded-xl bg-white border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400 overflow-hidden">No image</div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-slate-800">Sign-In Page Main Logo</span>
+                  <button type="button" onclick="clearBrandAsset('signInLogo')" class="text-[11px] font-bold text-rose-600 hover:underline">Clear</button>
+                </div>
+                <input type="file" accept="image/*" onchange="handleBrandUpload(event, 'signInLogo')" class="block w-full text-xs" />
+                <div id="preview-signInLogo" class="h-14 rounded-xl bg-white border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400 overflow-hidden">No image</div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-slate-800">Poster / Banner Image</span>
+                  <button type="button" onclick="clearBrandAsset('posterImage')" class="text-[11px] font-bold text-rose-600 hover:underline">Clear</button>
+                </div>
+                <input type="file" accept="image/*" onchange="handleBrandUpload(event, 'posterImage')" class="block w-full text-xs" />
+                <div id="preview-posterImage" class="h-14 rounded-xl bg-white border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400 overflow-hidden">No poster</div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-slate-800">Bill Watermark Image</span>
+                  <button type="button" onclick="clearBrandAsset('watermarkImage')" class="text-[11px] font-bold text-rose-600 hover:underline">Clear</button>
+                </div>
+                <input type="file" accept="image/*" onchange="handleBrandUpload(event, 'watermarkImage')" class="block w-full text-xs" />
+                <input id="set-watermark-text" type="text" placeholder="Or watermark text (e.g. CHROMA)" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="saveGstAndCafeSettings()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-extrabold text-sm shadow-md">
+            Save GST &amp; Cafe Settings
+          </button>
+        </div>
+
+        <div class="xl:col-span-5 space-y-4">
+          <div class="rounded-3xl bg-white p-5 border border-pink-100 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-black text-slate-900">Sign-In Screen Preview</h4>
+              <button type="button" onclick="openSignInModal()" class="text-xs font-bold text-indigo-600 hover:underline">Open Lock View →</button>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-pink-800 text-white p-5 text-center space-y-2">
+              <div id="signin-preview-logo" class="w-16 h-16 mx-auto rounded-2xl bg-white/15 flex items-center justify-center text-3xl overflow-hidden">☕</div>
+              <p id="signin-preview-name" class="font-black text-base">Chroma Cafe POS</p>
+              <p class="text-[11px] text-indigo-200">Operator PIN Sign-In</p>
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-white p-5 border border-amber-100 shadow-sm space-y-3">
+            <h4 class="text-sm font-black text-slate-900">Cafe Poster Preview</h4>
+            <div id="poster-preview-box" class="h-36 rounded-2xl bg-gradient-to-r from-amber-200 via-pink-200 to-indigo-200 flex items-center justify-center text-xs font-bold text-slate-700 overflow-hidden">
+              Upload a poster image to preview
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab 3: Billing Settings -->
+      <div id="set-panel-billing" class="hidden max-w-3xl rounded-3xl bg-white p-6 border border-indigo-100 shadow-sm space-y-5">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Billing Settings</h3>
+          <p class="text-xs text-slate-500">Configure default GST, default discount, and today's discount override for invoices</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 cursor-pointer">
+            <input id="set-gst-enabled" type="checkbox" class="accent-indigo-600 w-4 h-4" />
+            Enable GST on Invoices by Default
+          </label>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Default GST Rate (%)</label>
+            <select id="set-default-gst-rate" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm bg-white">
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18">18%</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Default Discount Type</label>
+            <select id="set-default-disc-type" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm bg-white">
+              <option value="flat">Flat Amount (₹)</option>
+              <option value="percent">Percentage (%)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Default Discount Value</label>
+            <input id="set-default-disc-val" type="number" min="0" step="0.5" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Today's Discount Override (₹)</label>
+            <input id="set-today-disc-override" type="number" min="0" placeholder="Optional override for today's bills" class="w-full px-3.5 py-2.5 rounded-2xl border border-amber-300 bg-amber-50/40 text-sm font-bold" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Token Prefix</label>
+            <input id="set-token-prefix" type="text" placeholder="TB-" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+
+        <button type="button" onclick="saveBillingSettings()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-sm shadow">
+          Save Billing Settings
+        </button>
+      </div>
+
+      <!-- Sub-Tab 4: General / Receipt & Sync Preferences -->
+      <div id="set-panel-general" class="hidden max-w-3xl rounded-3xl bg-white p-6 border border-slate-200 shadow-sm space-y-5">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">General, Receipt &amp; Sync Preferences</h3>
+          <p class="text-xs text-slate-500">Thermal printer width, receipt footer note, and offline sync behavior</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Thermal Paper Width</label>
+            <select id="set-paper-width" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm bg-white">
+              <option value="80mm">80mm (Standard)</option>
+              <option value="58mm">58mm (Compact)</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 cursor-pointer">
+            <input id="set-auto-sync" type="checkbox" class="accent-emerald-600 w-4 h-4" />
+            Auto-Sync Queue When Online
+          </label>
+          <div id="auto-sync-status" class="sm:col-span-2 text-xs font-semibold text-slate-600">
+            Auto-sync timer: Checking every 60s when online
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Receipt Footer Note</label>
+            <input id="set-receipt-footer" type="text" placeholder="Thank you for visiting! See you again." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button type="button" onclick="saveGeneralSettings()" class="px-6 py-3 rounded-2xl bg-slate-900 text-white font-extrabold text-sm">Save Preferences</button>
+          <button type="button" onclick="openSignInModal()" class="px-5 py-3 rounded-2xl bg-indigo-50 text-indigo-700 font-bold text-sm">🔑 Lock / Sign-In Screen</button>
+        </div>
+      </div>
+
+      <!-- Sub-Tab 5: Export (Daily Settlements & Daily Bills) -->
+      <div id="set-panel-export" class="hidden max-w-4xl rounded-3xl bg-white p-6 border border-emerald-100 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Export Daily Settlements &amp; Bills</h3>
+            <p class="text-xs text-slate-500">Download today's bills and archived daily settlements in Excel (.xls) or CSV</p>
+          </div>
+          <span id="set-export-date-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">--</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button type="button" onclick="exportDailyBillsExcel()" class="p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-950 font-extrabold text-sm text-left transition">
+            🧾 Daily Bills Excel (.xls)
+            <span id="set-daily-bills-count" class="block text-xs font-semibold text-emerald-700 mt-1">0 bills today</span>
+          </button>
+          <button type="button" onclick="exportDailySettlementsExcel()" class="p-4 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-950 font-extrabold text-sm text-left transition">
+            ⚡ Daily Settlements Excel (.xls)
+            <span id="set-daily-settlements-count" class="block text-xs font-semibold text-amber-800 mt-1">0 settlements</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 pt-1 text-xs">
+          <button type="button" onclick="exportDailyBillsExcel()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-800">Daily Bills Excel</button>
+          <button type="button" onclick="exportDailySettlementsExcel()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-800">Daily Settlements Excel</button>
+        </div>
+
+        <div class="pt-5 border-t border-slate-100 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h4 class="text-base font-black text-slate-900">📅 Monthly Date-Wise Export (Billing, Expenses &amp; Net Profit/Loss)</h4>
+              <p class="text-xs text-slate-500">Date-wise total billing, total expenses, net income, and Profit / Loss / Break-Even</p>
+            </div>
+            <input id="set-export-month" type="month" onchange="renderSettingsExportTab()" class="px-3.5 py-2 rounded-2xl border border-indigo-200 bg-white text-sm font-bold text-slate-800" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button type="button" onclick="exportMonthlyDateWiseExcel()" class="p-4 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-950 font-extrabold text-sm text-left transition col-span-full">
+              📊 Monthly Report Excel (.xls)
+              <span id="set-monthly-summary-meta" class="block text-xs font-semibold text-indigo-700 mt-1">0 days · Net ₹0</span>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-100">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="p-3">Date</th>
+                  <th class="p-3 text-right">Total Billing</th>
+                  <th class="p-3 text-right">Total Expenses</th>
+                  <th class="p-3 text-right">Net Income</th>
+                  <th class="p-3 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="set-monthly-preview-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. ADMIN PANEL: USERS & ROLES SECTION                     -->
+    <!-- ========================================================= -->
+    <section id="section-admin-users" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-indigo-700 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+            Users &amp; Roles (RBAC)
+          </h2>
+          <p class="text-sm text-slate-600">Create, edit, and delete cafe operators and permission roles</p>
+        </div>
+        <div class="flex gap-2 bg-white p-1.5 rounded-2xl border border-indigo-100 shadow-sm">
+          <button type="button" onclick="switchAdminURTab('users')" id="ur-tab-users" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+            👤 Users
+          </button>
+          <button type="button" onclick="switchAdminURTab('roles')" id="ur-tab-roles" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700">
+            🛡️ Roles
+          </button>
+        </div>
+      </div>
+
+      <!-- Users Panel -->
+      <div id="ur-panel-users" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 rounded-3xl bg-white p-6 border border-indigo-100 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900">Create / Edit User</h3>
+          <input type="hidden" id="edit-user-id" />
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Full Name</label>
+            <input id="user-name" type="text" placeholder="e.g. Rohan Kumar" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Username / Email</label>
+            <input id="user-email" type="text" placeholder="e.g. rohan@cafe" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Role</label>
+              <select id="user-role" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">PIN</label>
+              <input id="user-pin" type="text" maxlength="6" placeholder="1234" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm font-mono" />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="saveUser()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-extrabold text-sm">Save User</button>
+            <button type="button" onclick="resetUserForm()" class="px-4 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Reset</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 rounded-3xl bg-white p-6 border border-indigo-100 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900">Operators</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-slate-100 text-xs text-slate-500">
+                  <th class="py-2.5 pr-3">Name</th>
+                  <th class="py-2.5 px-3">Username</th>
+                  <th class="py-2.5 px-3">Role</th>
+                  <th class="py-2.5 px-3">PIN</th>
+                  <th class="py-2.5 pl-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roles Panel -->
+      <div id="ur-panel-roles" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 rounded-3xl bg-white p-6 border border-pink-100 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900">Create / Edit Role</h3>
+          <input type="hidden" id="edit-role-id" />
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Role Name</label>
+            <input id="role-name" type="text" placeholder="e.g. Barista Lead" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs font-bold text-slate-700">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50"><input id="perm-dashboard" type="checkbox" class="accent-indigo-600" /> Dashboard</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50"><input id="perm-billing" type="checkbox" class="accent-indigo-600" /> Billing</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50"><input id="perm-settle" type="checkbox" class="accent-indigo-600" /> Settle Now</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50"><input id="perm-settings" type="checkbox" class="accent-indigo-600" /> Settings</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50"><input id="perm-admin" type="checkbox" class="accent-indigo-600" /> Admin Panel</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50"><input id="perm-database" type="checkbox" class="accent-indigo-600" /> Database</label>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="saveRole()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-pink-600 to-amber-500 text-white font-extrabold text-sm">Save Role</button>
+            <button type="button" onclick="resetRoleForm()" class="px-4 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Reset</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-3xl bg-white p-6 border border-pink-100 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900">Roles</h3>
+          <div id="admin-roles-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. ADMIN PANEL: DATABASE SECTION (GSHEET + DRIVE + I/O)   -->
+    <!-- ========================================================= -->
+    <section id="section-admin-database" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 bg-clip-text text-transparent">
+            Database
+          </h2>
+          <p id="db-sync-status" class="text-sm text-slate-600">Queue: 0 pending</p>
+        </div>
+        <div class="flex gap-2 bg-white p-1.5 rounded-2xl border border-emerald-100 shadow-sm">
+          <button type="button" onclick="switchDbTab('gsheet')" id="db-tab-gsheet" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
+            📗 GSheet &amp; Drive
+          </button>
+          <button type="button" onclick="switchDbTab('io')" id="db-tab-io" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700">
+            📦 Import &amp; Export
+          </button>
+        </div>
+      </div>
+
+      <!-- GSheet & Drive Tab -->
+      <div id="db-panel-gsheet" class="space-y-6">
+        <div class="rounded-3xl bg-white p-6 border border-emerald-100 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Google Sheets &amp; Drive Sync Config</h3>
+              <p id="gsheet-embed-badge" class="text-xs text-slate-500 mt-0.5">Tip: Click "Embed Config" to lock Web App URL &amp; Drive folder across logouts.</p>
+            </div>
+            <button type="button" id="toggle-sheet-id-btn" onclick="toggleSheetIdField()" class="text-xs font-bold text-indigo-600 hover:underline">+ Show Sheet ID (Optional)</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="gsheet-sheet-id-wrap" class="hidden">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Google Sheet ID (Optional)</label>
+              <input id="gsheet-sheet-id" type="text" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+            </div>
+            <div id="gsheet-webhook-url-wrap" class="md:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Apps Script Web App URL</label>
+              <input id="gsheet-webhook-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Google Drive Root Folder ID (Optional)</label>
+              <input id="gsheet-drive-folder-id" type="text" placeholder="Leave blank for My Drive root" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+            </div>
+            <label class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-slate-800 cursor-pointer">
+              <input id="gsheet-drive-enabled" type="checkbox" checked class="accent-emerald-600 w-4 h-4" />
+              Save Invoice PDFs Date-Wise in Google Drive (Cafe Invoices/YYYY-MM-DD)
+            </label>
+          </div>
+
+          <div id="gsheet-sheet-id-guide" class="hidden rounded-2xl bg-indigo-50 p-3.5 text-xs text-indigo-900">
+            Find the Sheet ID between <code class="font-bold">/d/</code> and <code class="font-bold">/edit</code> in your Google Sheet URL. If omitted, Apps Script uses <code class="font-bold">getActiveSpreadsheet()</code>.
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="saveGsheetSettings()" class="px-5 py-2.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs">Save Config</button>
+            <button type="button" onclick="embedGsheetConfig()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-extrabold text-xs">📌 Embed Config</button>
+            <button type="button" onclick="disconnectGsheetConfig()" class="px-5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-extrabold text-xs">🔌 Disconnect</button>
+            <button type="button" onclick="enqueueSnapshotSync()" class="px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-800 font-bold text-xs">+ Queue Snapshot</button>
+            <button type="button" onclick="syncOfflineQueue()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-black text-xs">🔄 Sync Queue Now</button>
+          </div>
+
+          <!-- One-Click Apps Script -->
+          <div class="pt-4 border-t border-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm font-black text-slate-900">One-Click Google Apps Script</h4>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="toggle-apps-script-btn" onclick="toggleAppsScriptVisibility()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">👁️ Show Script</button>
+                <button type="button" onclick="copyAppsScript()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700">📋 Copy</button>
+                <button type="button" onclick="downloadAppsScript()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-700">⬇️ Download .gs</button>
+              </div>
+            </div>
+            <pre id="apps-script-code" class="hidden p-4 rounded-2xl bg-slate-950 text-emerald-300 text-xs overflow-x-auto max-h-72"></pre>
+          </div>
+        </div>
+
+        <!-- Local Table Preview -->
+        <div class="rounded-3xl bg-white p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-black text-slate-900">Local Database Preview</h3>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="renderGsheetPreview('bills')" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">Bills</button>
+              <button type="button" onclick="renderGsheetPreview('expenses')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Expenses</button>
+              <button type="button" onclick="renderGsheetPreview('settlements')" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold">Settlements</button>
+              <button type="button" onclick="renderGsheetPreview('users')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">Users</button>
+            </div>
+          </div>
+          <div id="gsheet-table-preview" class="overflow-x-auto rounded-2xl border border-slate-100"></div>
+        </div>
+      </div>
+
+      <!-- Import & Export Tab -->
+      <div id="db-panel-io" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="rounded-3xl bg-white p-6 border border-indigo-100 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900">Export (Excel &amp; JSON)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="exportExcel('bills')" class="p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-950 font-extrabold text-xs text-left">🧾 Bills (.xls)</button>
+            <button type="button" onclick="exportExcel('expenses')" class="p-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-950 font-extrabold text-xs text-left">🔥 Expenses (.xls)</button>
+            <button type="button" onclick="exportExcel('menu')" class="p-3.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-950 font-extrabold text-xs text-left">☕ Menu (.xls)</button>
+            <button type="button" onclick="exportFullJSON()" class="p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-950 font-extrabold text-xs text-left">💾 Full Backup (.json)</button>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-white p-6 border border-pink-100 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900">Import (Excel &amp; JSON)</h3>
+          <p class="text-xs text-slate-500">Import menu items from an exported Excel (`.xls`/`.xlsx`) table or restore a full `.json` backup.</p>
+          <input id="import-file-input" type="file" accept=".xls,.xlsx,.json,application/vnd.ms-excel,application/json" class="block w-full text-xs border border-slate-200 rounded-2xl p-2.5" />
+          <button type="button" onclick="handleImportFile()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-pink-600 text-white font-extrabold text-sm">Import File</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add Expense Modal -->
+  <div id="expense-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 no-print">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">Add Expenditure</h3>
+        <button type="button" onclick="closeExpenseModal()" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">✕</button>
+      </div>
+      <input id="exp-title-input" type="text" placeholder="Expense title (e.g. Milk, Coffee Beans)" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="exp-amount-input" type="number" min="1" placeholder="Amount (₹)" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm" />
+        <select id="exp-cat-input" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm bg-white">
+          <option value="Supplies">Supplies</option>
+          <option value="Rent & Bills">Rent &amp; Bills</option>
+          <option value="Staff">Staff</option>
+          <option value="Maintenance">Maintenance</option>
+        </select>
+      </div>
+      <div class="flex gap-2.5">
+        <button type="button" onclick="saveExpense()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white font-extrabold text-sm">Save Expense</button>
+        <button type="button" onclick="closeExpenseModal()" class="px-4 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign-In / Operator Lock Modal -->
+  <div id="signin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 no-print">
+    <div class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl space-y-4 text-center">
+      <div id="signin-modal-logo" class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-indigo-600 to-pink-600 text-white flex items-center justify-center text-4xl font-black overflow-hidden shadow-lg">
+        ☕
+      </div>
+      <div>
+        <h3 id="signin-modal-cafe" class="text-xl font-black text-slate-900">Chroma Cafe POS</h3>
+        <p class="text-xs text-slate-500">Select operator &amp; enter PIN to sign in</p>
+      </div>
+      <select id="signin-user-select" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm bg-white font-semibold"></select>
+      <input id="signin-pin-input" type="password" maxlength="6" placeholder="Enter PIN" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-center text-lg tracking-widest font-black" />
+      <div class="flex gap-2">
+        <button type="button" onclick="confirmSignIn()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-pink-600 text-white font-extrabold text-sm">Sign In</button>
+        <button type="button" onclick="closeSignInModal()" class="px-4 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settle Now Confirmation Modal -->
+  <div id="settle-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 no-print">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+      <h3 class="text-xl font-black text-slate-900">⚡ Settle Now — Daily Breakup</h3>
+      <p class="text-sm text-slate-600">This downloads today's breakup report (CSV), archives the settlement, and clears active daily bills &amp; expenses for the next day.</p>
+      <div id="settle-summary-box" class="rounded-2xl bg-indigo-50 p-4 text-sm space-y-1 font-semibold text-indigo-950"></div>
+      <div class="flex gap-2.5">
+        <button type="button" onclick="confirmSettleNow()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm">Download &amp; Clear</button>
+        <button type="button" onclick="closeSettleModal()" class="px-4 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Thermal Print Area -->
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    // =========================================================
+    // STORAGE KEYS & DEFAULTS
+    // =========================================================
+    const KEYS = {
+      MENU: 'chroma_cafe_menu_v1',
+      BILLS: 'chroma_cafe_bills_v1',
+      EXPENSES: 'chroma_cafe_expenses_v1',
+      SETTLEMENTS: 'chroma_cafe_settlements_v1',
+      USERS: 'chroma_cafe_users_v1',
+      ROLES: 'chroma_cafe_roles_v1',
+      QUEUE: 'chroma_cafe_sync_queue_v1',
+      SETTINGS: 'chroma_cafe_settings_v1',
+      EMBEDDED_GSHEET: 'chroma_cafe_embedded_gsheet_v1'
+    };
+
+    const DEFAULT_MENU = [
+      { id: 'i1', name: 'Masala Chai', price: 30, category: 'Coffee & Tea', emoji: '🍵', available: true },
+      { id: 'i2', name: 'Cold Coffee', price: 110, category: 'Coffee & Tea', emoji: '🧊', available: true },
+      { id: 'i3', name: 'Cappuccino', price: 140, category: 'Coffee & Tea', emoji: '☕', available: true },
+      { id: 'i4', name: 'Paneer Sandwich', price: 125, category: 'Burgers & Sandwiches', emoji: '🥪', available: true },
+      { id: 'i5', name: 'Crispy Burger', price: 99, category: 'Burgers & Sandwiches', emoji: '🍔', available: true },
+      { id: 'i6', name: 'Peri Peri Fries', price: 95, category: 'Snacks', emoji: '🍟', available: true },
+      { id: 'i7', name: 'Choco Brownie', price: 135, category: 'Desserts', emoji: '🍫', available: true },
+      { id: 'i8', name: 'Mint Mojito', price: 90, category: 'Beverages', emoji: '🍹', available: true },
+      { id: 'i9', name: 'Cheese Garlic Bread', price: 115, category: 'Snacks', emoji: '🧄', available: true },
+      { id: 'i10', name: 'Iced Latte', price: 150, category: 'Coffee & Tea', emoji: '🥤', available: true }
+    ];
+
+    const DEFAULT_ROLES = [
+      { id: 'r-owner', name: 'Owner', perms: { dashboard: true, billing: true, settle: true, settings: true, admin: true, database: true } },
+      { id: 'r-cashier', name: 'Cashier', perms: { dashboard: true, billing: true, settle: false, settings: false, admin: false, database: false } },
+      { id: 'r-manager', name: 'Manager', perms: { dashboard: true, billing: true, settle: true, settings: true, admin: false, database: true } }
+    ];
+
+    const DEFAULT_USERS = [
+      { id: 'u-1', name: 'Aarav Sharma', username: 'aarav@cafe', roleId: 'r-owner', pin: '1111' },
+      { id: 'u-2', name: 'Priya Verma', username: 'priya@cafe', roleId: 'r-cashier', pin: '2222' }
+    ];
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function formatINR(n) {
+      return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function load(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function save(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    let menu = load(KEYS.MENU, DEFAULT_MENU);
+    let bills = load(KEYS.BILLS, []);
+    let expenses = load(KEYS.EXPENSES, []);
+    let settlements = load(KEYS.SETTLEMENTS, []);
+    let roles = load(KEYS.ROLES, DEFAULT_ROLES);
+    let users = load(KEYS.USERS, DEFAULT_USERS);
+    let syncQueue = load(KEYS.QUEUE, []);
+    const DEFAULT_EMBEDDED_GSHEET = {
+      sheetId: '',
+      webhookUrl: 'https://script.google.com/macros/s/AKfycbyL0Tt4UW8B7g9vJKtX2do4EntR_mEoV9CB_gWG02-RatAGcI1mCqhDmD514Mt_Gx3j/exec',
+      driveFolderId: '1X9KXGKuHJBU8FMXCK6wgWnwV_96M-M53',
+      storeInvoicesInDrive: true,
+      embeddedAt: 'Pre-embedded'
+    };
+    let embeddedGsheet = Object.assign({}, DEFAULT_EMBEDDED_GSHEET, load(KEYS.EMBEDDED_GSHEET, {}));
+    if (!embeddedGsheet.webhookUrl) {
+      embeddedGsheet.webhookUrl = DEFAULT_EMBEDDED_GSHEET.webhookUrl;
+      embeddedGsheet.embeddedAt = DEFAULT_EMBEDDED_GSHEET.embeddedAt;
+      save(KEYS.EMBEDDED_GSHEET, embeddedGsheet);
+    }
+
+    let settings = Object.assign({
+      cafeName: 'Chroma Cafe POS',
+      tagline: 'Vibrant Offline-First Suite',
+      gstin: '',
+      phone: '',
+      address: '',
+      cafeLogo: '',
+      signInLogo: '',
+      posterImage: '',
+      watermarkImage: '',
+      watermarkText: '',
+      sheetId: embeddedGsheet.sheetId || '',
+      webhookUrl: embeddedGsheet.webhookUrl || '',
+      driveFolderId: embeddedGsheet.driveFolderId || '',
+      storeInvoicesInDrive: embeddedGsheet.storeInvoicesInDrive !== false,
+      gstEnabled: false,
+      defaultGstRate: 5,
+      defaultDiscountType: 'flat',
+      defaultDiscountValue: 0,
+      todayDiscountOverride: 0,
+      tokenPrefix: 'TB-',
+      paperWidth: '80mm',
+      autoSync: true,
+      receiptFooter: 'Thank you for visiting!',
+      activeOperator: { id: 'u-1', name: 'Aarav Sharma', role: 'Owner' },
+      lastSync: null
+    }, load(KEYS.SETTINGS, {}));
+
+    let cart = [];
+    let orderMode = 'Dine-In';
+    let selectedCat = 'All';
+    let activeGsheetPreviewTab = 'bills';
+    let isAppsScriptVisible = false;
+    let showOptionalSheetId = false;
+    let autoSyncTimer = null;
+
+    function enqueueSync(type, payload) {
+      syncQueue.push({
+        id: 'Q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        type,
+        createdAt: new Date().toISOString(),
+        payload
+      });
+      save(KEYS.QUEUE, syncQueue);
+      updateNetworkUI();
+    }
+
+    // =========================================================
+    // TOAST, SIDEBAR & NETWORK STATUS
+    // =========================================================
+    function showToast(msg, icon = '✨') {
+      const el = document.getElementById('toast-box');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function updateNetworkUI() {
+      const online = navigator.onLine;
+      const pill = document.getElementById('sidebar-net-pill');
+      const mob = document.getElementById('mobile-net-badge');
+      if (pill) {
+        pill.className = online
+          ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-400 text-slate-950'
+          : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-300 text-slate-950';
+        pill.innerHTML = online
+          ? '<span class="w-2 h-2 rounded-full bg-slate-950"></span> Online'
+          : '<span class="w-2 h-2 rounded-full bg-slate-950"></span> Offline';
+      }
+      if (mob) {
+        mob.className = online
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-400 text-slate-950'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-300 text-slate-950';
+        mob.textContent = online ? 'Online' : 'Offline';
+      }
+      const qEl = document.getElementById('sidebar-queue-count');
+      if (qEl) qEl.textContent = `${syncQueue.length} pending`;
+    }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (!sb || !bd) return;
+      const isOpen = !sb.classList.contains('-translate-x-full');
+      const nextOpen = typeof force === 'boolean' ? force : !isOpen;
+      sb.classList.toggle('-translate-x-full', !nextOpen);
+      bd.classList.toggle('hidden', !nextOpen);
+    }
+
+    function switchSection(id) {
+      ['dashboard', 'billing', 'settings', 'admin-users', 'admin-database'].forEach(sec => {
+        const el = document.getElementById('section-' + sec);
+        if (el) el.classList.toggle('hidden', sec !== id);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition text-indigo-100 hover:bg-white/10';
+      });
+      const activeNav = document.getElementById('nav-' + id);
+      if (activeNav) {
+        activeNav.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-black transition bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-lg';
+      }
+
+      if (id === 'dashboard') renderDashboard();
+      if (id === 'billing') { renderBillingCategories(); renderBillingTiles(); renderInvoicePreview(); }
+      if (id === 'settings') renderSettings();
+      if (id === 'admin-users') renderUsersAndRoles();
+      if (id === 'admin-database') renderDatabaseUI();
+      toggleSidebar(false);
+    }
+
+    // =========================================================
+    // 1. DASHBOARD
+    // =========================================================
+    function getTodayBills() { return bills.filter(b => b.date === todayISO()); }
+    function getTodayExpenses() { return expenses.filter(e => e.date === todayISO()); }
+
+    function renderDashboard() {
+      const tBills = getTodayBills();
+      const tExp = getTodayExpenses();
+      const income = tBills.reduce((s, b) => s + Number(b.total || 0), 0);
+      const expTotal = tExp.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const net = income - expTotal;
+
+      document.getElementById('kpi-income').textContent = formatINR(income);
+      document.getElementById('kpi-expenditure').textContent = formatINR(expTotal);
+      document.getElementById('kpi-total-sell').textContent = `${tBills.length} Bills`;
+      document.getElementById('kpi-net-balance').textContent = `Net Balance: ${formatINR(net)}`;
+
+      const map = {};
+      tBills.forEach(b => (b.items || []).forEach(i => {
+        if (!map[i.name]) map[i.name] = { name: i.name, qty: 0, rev: 0 };
+        map[i.name].qty += i.qty;
+        map[i.name].rev += i.price * i.qty;
+      }));
+      const top = Object.values(map).sort((a, b) => b.qty - a.qty);
+
+      if (top.length) {
+        document.getElementById('kpi-top-item').textContent = top[0].name;
+        document.getElementById('kpi-top-meta').textContent = `${top[0].qty} sold · ${formatINR(top[0].rev)}`;
+      } else {
+        document.getElementById('kpi-top-item').textContent = '--';
+        document.getElementById('kpi-top-meta').textContent = '0 sold today';
+      }
+
+      document.getElementById('dash-top-list').innerHTML = top.length
+        ? top.slice(0, 6).map((p, idx) => `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50">
+            <span class="font-bold text-sm text-slate-800">#${idx + 1} ${esc(p.name)}</span>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">${p.qty} qty · ${formatINR(p.rev)}</span>
+          </div>
+        `).join('')
+        : '<p class="text-sm text-slate-400 text-center py-6">No sales yet today.</p>';
+
+      document.getElementById('dash-recent-bills').innerHTML = tBills.length
+        ? [...tBills].reverse().slice(0, 8).map(b => `
+          <tr>
+            <td class="py-2.5 pr-3 font-bold text-slate-900">${esc(b.id)} <span class="ml-1 text-xs px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">${esc(b.token)}</span></td>
+            <td class="py-2.5 px-3 text-xs text-slate-500">${esc(b.time)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">${(b.items || []).map(i => `${esc(i.name)}×${i.qty}`).join(', ')}</td>
+            <td class="py-2.5 pl-3 text-right font-extrabold text-emerald-700">${formatINR(b.total)}</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="4" class="py-6 text-center text-slate-400">No bills today.</td></tr>';
+    }
+
+    function openExpenseModal() {
+      const m = document.getElementById('expense-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeExpenseModal() {
+      const m = document.getElementById('expense-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function saveExpense() {
+      const title = document.getElementById('exp-title-input').value.trim();
+      const amount = Number(document.getElementById('exp-amount-input').value);
+      const category = document.getElementById('exp-cat-input').value;
+      if (!title || !amount || amount <= 0) return showToast('Enter valid expense details', '⚠️');
+      const exp = { id: 'EXP-' + Date.now(), title, category, amount, date: todayISO() };
+      expenses.push(exp);
+      save(KEYS.EXPENSES, expenses);
+      enqueueSync('expense', exp);
+      document.getElementById('exp-title-input').value = '';
+      document.getElementById('exp-amount-input').value = '';
+      closeExpenseModal();
+      renderDashboard();
+      showToast('Expenditure saved locally & queued');
+    }
+
+    // =========================================================
+    // 2. BILLING
+    // =========================================================
+    function activeMenuItems() {
+      return menu.filter(m => m.available !== false);
+    }
+
+    function renderBillingCategories() {
+      const cats = ['All', ...new Set(activeMenuItems().map(m => m.category))];
+      document.getElementById('billing-categories').innerHTML = cats.map(c => `
+        <button type="button" onclick="selectBillingCat('${escAttr(c)}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${
+          c === selectedCat ? 'bg-gradient-to-r from-indigo-600 to-pink-600 text-white shadow' : 'bg-white text-slate-700 border border-slate-200 hover:border-indigo-400'
+        }">${esc(c)}</button>
+      `).join('');
+    }
+
+    function selectBillingCat(c) {
+      selectedCat = c;
+      renderBillingCategories();
+      renderBillingTiles();
+    }
+
+    function renderBillingTiles() {
+      const q = (document.getElementById('billing-search')?.value || '').trim().toLowerCase();
+      const list = activeMenuItems().filter(m => (selectedCat === 'All' || m.category === selectedCat) && (!q || m.name.toLowerCase().includes(q)));
+      const accents = [
+        'from-indigo-50 to-white border-indigo-200',
+        'from-pink-50 to-white border-pink-200',
+        'from-amber-50 to-white border-amber-200',
+        'from-emerald-50 to-white border-emerald-200',
+        'from-purple-50 to-white border-purple-200'
+      ];
+      document.getElementById('billing-kpi-grid').innerHTML = list.map((item, idx) => {
+        const inCart = cart.find(c => c.id === item.id);
+        return `
+          <button type="button" onclick="addToCart('${escAttr(item.id)}')" class="kpi-tile relative rounded-2xl bg-gradient-to-br ${accents[idx % accents.length]} border p-3 text-left flex flex-col justify-between min-h-[104px]">
+            ${inCart ? `<span class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-pink-600 text-white text-[11px] font-black flex items-center justify-center shadow">${inCart.qty}</span>` : ''}
+            <div class="flex items-center justify-between">
+              <span class="text-xl">${esc(item.emoji || '☕')}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/80 text-slate-600 truncate max-w-[72px]">${esc(item.category)}</span>
+            </div>
+            <div class="mt-2">
+              <p class="text-xs font-extrabold text-slate-900 leading-tight line-clamp-2">${esc(item.name)}</p>
+              <p class="text-sm font-black text-indigo-700 mt-0.5">${formatINR(item.price)}</p>
+            </div>
+          </button>
+        `;
+      }).join('') || '<p class="col-span-full text-center text-sm text-slate-400 py-8">No matching items.</p>';
+    }
+
+    function addToCart(id) {
+      const m = activeMenuItems().find(x => x.id === id);
+      if (!m) return;
+      const found = cart.find(x => x.id === id);
+      if (found) found.qty += 1;
+      else cart.push({ id: m.id, name: m.name, price: Number(m.price), qty: 1 });
+      renderBillingTiles();
+      renderInvoicePreview();
+    }
+
+    function changeQty(id, delta) {
+      const i = cart.findIndex(x => x.id === id);
+      if (i === -1) return;
+      cart[i].qty += delta;
+      if (cart[i].qty <= 0) cart.splice(i, 1);
+      renderBillingTiles();
+      renderInvoicePreview();
+    }
+
+    function setOrderMode(mode) {
+      orderMode = mode;
+      document.getElementById('mode-dine').className = mode === 'Dine-In' ? 'flex-1 py-1 rounded-lg font-extrabold bg-amber-300 text-slate-950' : 'flex-1 py-1 rounded-lg font-bold text-white';
+      document.getElementById('mode-take').className = mode === 'Takeaway' ? 'flex-1 py-1 rounded-lg font-extrabold bg-amber-300 text-slate-950' : 'flex-1 py-1 rounded-lg font-bold text-white';
+      renderInvoicePreview();
+    }
+
+    function calcInvoice() {
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const rate = Number(settings.defaultGstRate ?? 5);
+      const gst = document.getElementById('inv-gst')?.checked ? +((subtotal * rate) / 100).toFixed(2) : 0;
+      const discount = Math.max(0, Number(document.getElementById('inv-discount')?.value || 0));
+      const total = Math.max(0, subtotal + gst - discount);
+      return { subtotal, gst, discount, total };
+    }
+
+    function renderInvoicePreview() {
+      document.getElementById('inv-title').textContent = settings.cafeName;
+      const rate = Number(settings.defaultGstRate ?? 5);
+      const gstInfo = settings.gstEnabled ? `GST ${rate}%` : 'No GST';
+      document.getElementById('inv-meta').textContent = `${todayISO()} · ${orderMode} · ${gstInfo}`;
+      document.getElementById('inv-gst-label').textContent = `GST (${rate}%)`;
+
+      const wm = document.getElementById('inv-watermark-layer');
+      if (settings.watermarkImage) {
+        wm.innerHTML = `<img src="${settings.watermarkImage}" alt="Watermark" class="max-h-40 object-contain" />`;
+      } else if (settings.watermarkText) {
+        wm.innerHTML = `<span class="text-4xl font-black tracking-widest -rotate-12 text-slate-900">${esc(settings.watermarkText)}</span>`;
+      } else {
+        wm.innerHTML = '';
+      }
+
+      const el = document.getElementById('inv-items-list');
+      el.innerHTML = cart.length ? cart.map(i => `
+        <div class="py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-slate-900 truncate">${esc(i.name)}</p>
+            <p class="text-[11px] text-slate-500">${formatINR(i.price)} × ${i.qty}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="changeQty('${escAttr(i.id)}', -1)" class="w-6 h-6 rounded-lg bg-slate-100 font-black">−</button>
+            <span class="w-5 text-center text-xs font-bold">${i.qty}</span>
+            <button type="button" onclick="changeQty('${escAttr(i.id)}', 1)" class="w-6 h-6 rounded-lg bg-slate-100 font-black">+</button>
+            <span class="w-14 text-right text-xs font-extrabold">${formatINR(i.price * i.qty)}</span>
+          </div>
+        </div>
+      `).join('') : '<p class="py-8 text-center text-sm text-slate-400">Tap any KPI tile to add items.</p>';
+
+      const { subtotal, gst, total } = calcInvoice();
+      document.getElementById('inv-subtotal').textContent = formatINR(subtotal);
+      document.getElementById('inv-gst-val').textContent = formatINR(gst);
+      document.getElementById('inv-total').textContent = formatINR(total);
+    }
+
+    function applyTodayDiscountOverride() {
+      const val = Number(settings.todayDiscountOverride || 0);
+      document.getElementById('inv-discount').value = String(val);
+      renderInvoicePreview();
+      showToast(`Applied today's discount override: ${formatINR(val)}`);
+    }
+
+    function clearCart() {
+      cart = [];
+      document.getElementById('inv-discount').value = '0';
+      document.getElementById('inv-gst').checked = !!settings.gstEnabled;
+      document.getElementById('inv-phone').value = '';
+      renderBillingTiles();
+      renderInvoicePreview();
+    }
+
+    function saveAndPrintInvoice() {
+      if (!cart.length) return showToast('Add items to invoice first', '⚠️');
+      const { subtotal, gst, discount, total } = calcInvoice();
+      const token = (document.getElementById('inv-token-input').value || (settings.tokenPrefix || 'TB-') + '01').trim();
+      const bill = {
+        id: 'BILL-' + (1000 + bills.length + 1),
+        token,
+        date: todayISO(),
+        time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        mode: orderMode,
+        items: cart.map(x => ({ ...x })),
+        subtotal, gst, discount, total
+      };
+      bills.push(bill);
+      save(KEYS.BILLS, bills);
+      enqueueSync('bill', {
+        ...bill,
+        storeInDrive: settings.storeInvoicesInDrive !== false,
+        driveFolderId: (settings.driveFolderId || '').trim(),
+        folderPath: `Cafe Invoices/${bill.date}`
+      });
+
+      const pa = document.getElementById('print-area');
+      pa.innerHTML = `<div style="font-family:monospace;max-width:${esc(settings.paperWidth || '80mm')}">
+        <h3>${esc(settings.cafeName)}</h3>
+        ${settings.gstin ? `<div>GSTIN: ${esc(settings.gstin)}</div>` : ''}
+        <p>${bill.id} | Token: ${esc(token)}</p><hr/>
+        ${bill.items.map(i => `<div style="display:flex;justify-content:space-between"><span>${esc(i.name)} x${i.qty}</span><span>₹${i.price * i.qty}</span></div>`).join('')}
+        <hr/>
+        <div>Subtotal: ₹${subtotal}</div>
+        <div>GST: ₹${gst}</div>
+        <div>Discount: ₹${discount}</div>
+        <strong>Total: ₹${total}</strong>
+        ${settings.receiptFooter ? `<p style="margin-top:8px">${esc(settings.receiptFooter)}</p>` : ''}
+      </div>`;
+      pa.classList.remove('hidden');
+      window.print();
+      setTimeout(() => pa.classList.add('hidden'), 400);
+
+      clearCart();
+      showToast(`Saved & printed ${bill.id}`);
+    }
+
+    function printTableToken() {
+      if (!cart.length) return showToast('Add items for table token', '⚠️');
+      const token = (document.getElementById('inv-token-input').value || 'TB-01').trim();
+      const pa = document.getElementById('print-area');
+      pa.innerHTML = `<div style="font-family:monospace;text-align:center"><p>TABLE TOKEN</p><div style="font-size:36px;font-weight:900">${esc(token)}</div><hr/>${
+        cart.map(i => `<div style="display:flex;justify-content:space-between"><span>${esc(i.name)}</span><span>x${i.qty}</span></div>`).join('')
+      }</div>`;
+      pa.classList.remove('hidden');
+      window.print();
+      setTimeout(() => pa.classList.add('hidden'), 400);
+      showToast(`Printed Table Token ${token}`, '🎫');
+    }
+
+    function shareInvoiceWhatsApp() {
+      if (!cart.length) return showToast('Add items to share', '⚠️');
+      const { total } = calcInvoice();
+      const token = (document.getElementById('inv-token-input').value || 'TB-01').trim();
+      const lines = [`*${settings.cafeName}* (${token})`, ...cart.map(i => `${i.name} x${i.qty} = ₹${i.price * i.qty}`), `*Total: ₹${total}*`];
+      let phone = (document.getElementById('inv-phone').value || '').replace(/\D/g, '');
+      if (phone.length === 10) phone = '91' + phone;
+      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}` : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+    }
+
+    // Settle Now
+    function openSettleModal() {
+      const tBills = getTodayBills();
+      const tExp = getTodayExpenses();
+      const inc = tBills.reduce((s, b) => s + b.total, 0);
+      const exp = tExp.reduce((s, e) => s + e.amount, 0);
+      document.getElementById('settle-summary-box').innerHTML = `
+        <div>Date: ${todayISO()}</div>
+        <div>Bills: ${tBills.length} · Income: ${formatINR(inc)}</div>
+        <div>Expenditure: ${formatINR(exp)} · Net: ${formatINR(inc - exp)}</div>
+      `;
+      const m = document.getElementById('settle-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeSettleModal() {
+      const m = document.getElementById('settle-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function confirmSettleNow() {
+      const t = todayISO();
+      const tBills = getTodayBills();
+      const tExp = getTodayExpenses();
+      const inc = tBills.reduce((s, b) => s + b.total, 0);
+      const exp = tExp.reduce((s, e) => s + e.amount, 0);
+
+      const rows = [
+        ['Type', 'ID', 'Date', 'Details', 'Amount'],
+        ...tBills.map(b => ['BILL', b.id, b.date, `${b.token} (${b.items.map(i => `${i.name}x${i.qty}`).join('; ')})`, b.total]),
+        ...tExp.map(e => ['EXPENSE', e.id, e.date, `${e.title} [${e.category}]`, -e.amount]),
+        ['SUMMARY', 'SETTLE', t, `Net=${inc - exp}`, inc - exp]
+      ];
+      const breakupHtml = `<html><head><meta charset="UTF-8"/></head><body><table border="1"><thead><tr>${
+        rows[0].map(h => `<th>${esc(h)}</th>`).join('')
+      }</tr></thead><tbody>${
+        rows.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
+      }</tbody></table></body></html>`;
+      downloadBlob(`daily-breakup-${t}.xls`, '\uFEFF' + breakupHtml, 'application/vnd.ms-excel;charset=utf-8;');
+
+      const record = { id: 'SET-' + Date.now(), date: t, billsCount: tBills.length, income: inc, expenses: exp, net: inc - exp };
+      settlements.push(record);
+      save(KEYS.SETTLEMENTS, settlements);
+      enqueueSync('settlement', record);
+
+      bills = bills.filter(b => b.date !== t);
+      expenses = expenses.filter(e => e.date !== t);
+      save(KEYS.BILLS, bills);
+      save(KEYS.EXPENSES, expenses);
+      clearCart();
+      closeSettleModal();
+      renderDashboard();
+      showToast('Settled! Breakup downloaded & cleared for next day.', '⚡');
+    }
+
+    // =========================================================
+    // 3. SETTINGS
+    // =========================================================
+    function switchSettingsTab(tab) {
+      ['menu', 'gst-cafe', 'billing', 'general', 'export'].forEach(t => {
+        document.getElementById('set-panel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('set-tab-' + t);
+        btn.className = t === tab
+          ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow'
+          : 'px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50';
+      });
+      if (tab === 'menu') renderSettings();
+      if (tab === 'gst-cafe') renderGstCafeForm();
+      if (tab === 'billing') renderBillingSettingsForm();
+      if (tab === 'general') renderGeneralSettingsForm();
+      if (tab === 'export') renderSettingsExportTab();
+    }
+
+    function renderSettings() {
+      const q = (document.getElementById('settings-menu-search')?.value || '').trim().toLowerCase();
+      const filtered = menu.filter(m => !q || m.name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q));
+      document.getElementById('settings-item-count').textContent = menu.length;
+      document.getElementById('settings-menu-body').innerHTML = filtered.map(m => `
+        <tr>
+          <td class="py-2.5 pr-3 font-bold">${esc(m.emoji || '☕')} ${esc(m.name)}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-500">${esc(m.category)}</td>
+          <td class="py-2.5 px-3 font-extrabold text-indigo-700">${formatINR(m.price)}</td>
+          <td class="py-2.5 px-3">
+            <button type="button" onclick="toggleItemAvailability('${escAttr(m.id)}')" class="px-2 py-0.5 rounded-full text-[11px] font-bold ${m.available === false ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-800'}">
+              ${m.available === false ? 'Hidden' : 'Active'}
+            </button>
+          </td>
+          <td class="py-2.5 pl-3 text-right space-x-2">
+            <button type="button" onclick="editMenuItem('${escAttr(m.id)}')" class="text-xs font-bold text-indigo-600 hover:underline">Edit</button>
+            <button type="button" onclick="deleteMenuItem('${escAttr(m.id)}')" class="text-xs font-bold text-rose-600 hover:underline">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleItemAvailability(id) {
+      menu = menu.map(m => m.id === id ? { ...m, available: m.available === false ? true : false } : m);
+      save(KEYS.MENU, menu);
+      renderSettings();
+      showToast('Item availability updated');
+    }
+
+    function saveMenuItemFromSettings() {
+      const id = document.getElementById('set-item-id').value;
+      const name = document.getElementById('set-item-name').value.trim();
+      const price = Number(document.getElementById('set-item-price').value);
+      const category = document.getElementById('set-item-cat').value;
+      const emoji = (document.getElementById('set-item-emoji').value || '☕').trim();
+      const available = document.getElementById('set-item-available').checked;
+      if (!name || !price || price <= 0) return showToast('Enter item name & valid price', '⚠️');
+      if (id) menu = menu.map(m => m.id === id ? { ...m, name, price, category, emoji, available } : m);
+      else menu.push({ id: 'i-' + Date.now(), name, price, category, emoji, available });
+      save(KEYS.MENU, menu);
+      resetSettingsForm();
+      renderSettings();
+      showToast('Menu saved');
+    }
+
+    function editMenuItem(id) {
+      const m = menu.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('set-item-id').value = m.id;
+      document.getElementById('set-item-name').value = m.name;
+      document.getElementById('set-item-price').value = m.price;
+      document.getElementById('set-item-cat').value = m.category;
+      document.getElementById('set-item-emoji').value = m.emoji || '☕';
+      document.getElementById('set-item-available').checked = m.available !== false;
+      document.getElementById('settings-form-title').textContent = 'Edit Menu Item';
+    }
+
+    function deleteMenuItem(id) {
+      menu = menu.filter(x => x.id !== id);
+      save(KEYS.MENU, menu);
+      renderSettings();
+      showToast('Item deleted', '🗑️');
+    }
+
+    function resetSettingsForm() {
+      document.getElementById('set-item-id').value = '';
+      document.getElementById('set-item-name').value = '';
+      document.getElementById('set-item-price').value = '';
+      document.getElementById('set-item-emoji').value = '☕';
+      document.getElementById('set-item-available').checked = true;
+      document.getElementById('settings-form-title').textContent = 'Add Menu Item';
+    }
+
+    function restoreDefaultMenu() {
+      menu = DEFAULT_MENU.map(x => ({ ...x }));
+      save(KEYS.MENU, menu);
+      renderSettings();
+      showToast('Default menu restored');
+    }
+
+    function renderGstCafeForm() {
+      document.getElementById('set-cafe-name').value = settings.cafeName || '';
+      document.getElementById('set-cafe-gstin').value = settings.gstin || '';
+      document.getElementById('set-cafe-tagline').value = settings.tagline || '';
+      document.getElementById('set-cafe-phone').value = settings.phone || '';
+      document.getElementById('set-cafe-address').value = settings.address || '';
+      document.getElementById('set-watermark-text').value = settings.watermarkText || '';
+      renderBrandPreviews();
+    }
+
+    function handleBrandUpload(event, key) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        settings[key] = reader.result;
+        save(KEYS.SETTINGS, settings);
+        applyBrandingToShell();
+        renderBrandPreviews();
+        showToast('Branding image updated');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearBrandAsset(key) {
+      settings[key] = '';
+      save(KEYS.SETTINGS, settings);
+      applyBrandingToShell();
+      renderBrandPreviews();
+      showToast('Asset cleared');
+    }
+
+    function renderBrandPreviews() {
+      const setBox = (id, dataUrl, label) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="${label}" class="h-full w-full object-contain" />` : label;
+      };
+      setBox('preview-cafeLogo', settings.cafeLogo, 'No image');
+      setBox('preview-signInLogo', settings.signInLogo, 'No image');
+      setBox('preview-posterImage', settings.posterImage, 'No poster');
+
+      const signBox = document.getElementById('signin-preview-logo');
+      if (signBox) {
+        const imgSrc = settings.signInLogo || settings.cafeLogo;
+        signBox.innerHTML = imgSrc ? `<img src="${imgSrc}" alt="Sign-In Logo" class="w-full h-full object-cover" />` : '☕';
+      }
+      document.getElementById('signin-preview-name').textContent = settings.cafeName || 'Chroma Cafe POS';
+
+      const posterBox = document.getElementById('poster-preview-box');
+      if (posterBox) {
+        posterBox.innerHTML = settings.posterImage
+          ? `<img src="${settings.posterImage}" alt="Cafe Poster" class="w-full h-full object-cover" />`
+          : 'Upload a poster image to preview';
+      }
+    }
+
+    function saveGstAndCafeSettings() {
+      settings.cafeName = (document.getElementById('set-cafe-name').value || 'Chroma Cafe POS').trim();
+      settings.gstin = document.getElementById('set-cafe-gstin').value.trim().toUpperCase();
+      settings.tagline = document.getElementById('set-cafe-tagline').value.trim();
+      settings.phone = document.getElementById('set-cafe-phone').value.trim();
+      settings.address = document.getElementById('set-cafe-address').value.trim();
+      settings.watermarkText = document.getElementById('set-watermark-text').value.trim();
+      save(KEYS.SETTINGS, settings);
+      applyBrandingToShell();
+      renderBrandPreviews();
+      renderInvoicePreview();
+      showToast('GST & Cafe settings saved');
+    }
+
+    function renderBillingSettingsForm() {
+      document.getElementById('set-gst-enabled').checked = !!settings.gstEnabled;
+      document.getElementById('set-default-gst-rate').value = String(settings.defaultGstRate ?? 5);
+      document.getElementById('set-default-disc-type').value = settings.defaultDiscountType || 'flat';
+      document.getElementById('set-default-disc-val').value = String(settings.defaultDiscountValue ?? 0);
+      document.getElementById('set-today-disc-override').value = String(settings.todayDiscountOverride ?? 0);
+      document.getElementById('set-token-prefix').value = settings.tokenPrefix || 'TB-';
+    }
+
+    function saveBillingSettings() {
+      settings.gstEnabled = document.getElementById('set-gst-enabled').checked;
+      settings.defaultGstRate = Number(document.getElementById('set-default-gst-rate').value || 0);
+      settings.defaultDiscountType = document.getElementById('set-default-disc-type').value;
+      settings.defaultDiscountValue = Math.max(0, Number(document.getElementById('set-default-disc-val').value || 0));
+      settings.todayDiscountOverride = Math.max(0, Number(document.getElementById('set-today-disc-override').value || 0));
+      settings.tokenPrefix = (document.getElementById('set-token-prefix').value || 'TB-').trim();
+      save(KEYS.SETTINGS, settings);
+
+      document.getElementById('inv-gst').checked = settings.gstEnabled;
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const defDisc = settings.todayDiscountOverride > 0
+        ? settings.todayDiscountOverride
+        : (settings.defaultDiscountType === 'percent' ? (subtotal * settings.defaultDiscountValue) / 100 : settings.defaultDiscountValue);
+      document.getElementById('inv-discount').value = String(Math.round(defDisc));
+      document.getElementById('inv-token-input').value = settings.tokenPrefix + '01';
+      renderInvoicePreview();
+      showToast('Billing settings saved & applied');
+    }
+
+    function renderGeneralSettingsForm() {
+      document.getElementById('set-paper-width').value = settings.paperWidth || '80mm';
+      document.getElementById('set-auto-sync').checked = settings.autoSync !== false;
+      document.getElementById('set-receipt-footer').value = settings.receiptFooter || '';
+    }
+
+    function saveGeneralSettings() {
+      settings.paperWidth = document.getElementById('set-paper-width').value;
+      settings.autoSync = document.getElementById('set-auto-sync').checked;
+      settings.receiptFooter = document.getElementById('set-receipt-footer').value.trim();
+      save(KEYS.SETTINGS, settings);
+      configureAutoSyncTimer();
+      showToast('General preferences saved');
+    }
+
+    function configureAutoSyncTimer() {
+      if (autoSyncTimer) {
+        clearInterval(autoSyncTimer);
+        autoSyncTimer = null;
+      }
+      const statusEl = document.getElementById('auto-sync-status');
+      if (settings.autoSync === false) {
+        if (statusEl) statusEl.textContent = 'Auto-sync timer: Disabled';
+        return;
+      }
+      if (statusEl) statusEl.textContent = 'Auto-sync timer: Active (every 60s when online)';
+      autoSyncTimer = setInterval(() => {
+        if (navigator.onLine && syncQueue.length && settings.webhookUrl) {
+          syncOfflineQueue();
+        }
+      }, 60000);
+    }
+
+    function renderSettingsExportTab() {
+      const t = todayISO();
+      const tBills = getTodayBills();
+      const badge = document.getElementById('set-export-date-badge');
+      const bCount = document.getElementById('set-daily-bills-count');
+      const sCount = document.getElementById('set-daily-settlements-count');
+      if (badge) badge.textContent = `Date: ${t}`;
+      if (bCount) bCount.textContent = `${tBills.length} bills today`;
+      if (sCount) sCount.textContent = `${settlements.length} settlements recorded`;
+
+      const monthInput = document.getElementById('set-export-month');
+      if (monthInput && !monthInput.value) monthInput.value = t.slice(0, 7);
+      const selectedMonth = (monthInput && monthInput.value) || t.slice(0, 7);
+
+      const rows = buildMonthlyDateWiseRows(selectedMonth);
+      const totalBilling = rows.reduce((s, r) => s + r.billing, 0);
+      const totalExpenses = rows.reduce((s, r) => s + r.expenses, 0);
+      const totalNet = totalBilling - totalExpenses;
+      const metaEl = document.getElementById('set-monthly-summary-meta');
+      if (metaEl) {
+        const tag = totalNet > 0 ? 'Profit' : totalNet < 0 ? 'Loss' : 'Break-Even';
+        metaEl.textContent = `${rows.length} days · Billing ${formatINR(totalBilling)} · Exp ${formatINR(totalExpenses)} · Net ${formatINR(totalNet)} (${tag})`;
+      }
+
+      const tbody = document.getElementById('set-monthly-preview-body');
+      if (tbody) {
+        tbody.innerHTML = rows.length
+          ? rows.map(r => {
+              const statusClass = r.net > 0 ? 'bg-emerald-100 text-emerald-800' : r.net < 0 ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700';
+              return `<tr>
+                <td class="p-3 font-bold text-slate-900">${esc(r.date)}</td>
+                <td class="p-3 text-right font-bold text-emerald-700">${formatINR(r.billing)}</td>
+                <td class="p-3 text-right font-bold text-rose-600">${formatINR(r.expenses)}</td>
+                <td class="p-3 text-right font-black ${r.net >= 0 ? 'text-indigo-700' : 'text-rose-700'}">${formatINR(r.net)}</td>
+                <td class="p-3 text-right"><span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${statusClass}">${esc(r.status)}</span></td>
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="5" class="p-4 text-center text-slate-400">No billing, expense, or settlement records for this month.</td></tr>';
+      }
+    }
+
+    function buildMonthlyDateWiseRows(monthStr) {
+      const byDate = {};
+      const ensure = (date) => {
+        if (!byDate[date]) byDate[date] = { date, billing: 0, expenses: 0, hasSettlement: false };
+      };
+
+      bills.filter(b => (b.date || '').startsWith(monthStr)).forEach(b => {
+        ensure(b.date);
+        byDate[b.date].billing += Number(b.total || 0);
+      });
+
+      expenses.filter(e => (e.date || '').startsWith(monthStr)).forEach(e => {
+        ensure(e.date);
+        byDate[e.date].expenses += Number(e.amount || 0);
+      });
+
+      // Include settled days only if no active bills/expenses remain for that date so already-settled days aren't double-counted
+      settlements.filter(s => (s.date || '').startsWith(monthStr)).forEach(s => {
+        const current = byDate[s.date];
+        if (!current || (current.billing === 0 && current.expenses === 0)) {
+          byDate[s.date] = {
+            date: s.date,
+            billing: Number(s.income || 0),
+            expenses: Number(s.expenses || 0),
+            hasSettlement: true
+          };
+        }
+      });
+
+      return Object.values(byDate)
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map(d => {
+          const net = +(d.billing - d.expenses).toFixed(2);
+          const status = net > 0 ? 'Profit' : net < 0 ? 'Loss' : 'Break-Even';
+          return { ...d, net, status };
+        });
+    }
+
+    function exportMonthlyDateWiseExcel() {
+      const monthStr = document.getElementById('set-export-month')?.value || todayISO().slice(0, 7);
+      const rows = buildMonthlyDateWiseRows(monthStr);
+      const sumBilling = rows.reduce((s, r) => s + r.billing, 0);
+      const sumExpenses = rows.reduce((s, r) => s + r.expenses, 0);
+      const sumNet = sumBilling - sumExpenses;
+      const sumStatus = sumNet > 0 ? 'Profit' : sumNet < 0 ? 'Loss' : 'Break-Even';
+
+      const headers = ['Date', 'Total Billing', 'Total Expenses', 'Net Income', 'Profit / Loss'];
+      const bodyRows = rows.map(r => [r.date, r.billing, r.expenses, r.net, r.status]);
+      const totalRow = ['TOTAL', sumBilling, sumExpenses, sumNet, sumStatus];
+
+      const tableHtml = `<html><head><meta charset="UTF-8"/></head><body><table border="1"><thead><tr>${
+        headers.map(h => `<th>${esc(h)}</th>`).join('')
+      }</tr></thead><tbody>${
+        bodyRows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
+      }<tr>${totalRow.map(c => `<td><strong>${esc(c)}</strong></td>`).join('')}</tr></tbody></table></body></html>`;
+      downloadBlob(`monthly-report-${monthStr}.xls`, '\uFEFF' + tableHtml, 'application/vnd.ms-excel;charset=utf-8;');
+      showToast(`Monthly Excel (.xls) exported for ${monthStr}`, '📊');
+    }
+
+    function exportDailyBillsExcel() {
+      const t = todayISO();
+      const tBills = getTodayBills();
+      const headers = ['ID', 'Token', 'Date', 'Time', 'Mode', 'Items', 'Subtotal', 'GST', 'Discount', 'Total'];
+      const rows = tBills.map(b => [
+        b.id,
+        b.token,
+        b.date,
+        b.time,
+        b.mode,
+        (b.items || []).map(i => `${i.name} x${i.qty}`).join('; '),
+        b.subtotal ?? b.total,
+        b.gst ?? 0,
+        b.discount ?? 0,
+        b.total
+      ]);
+      const tableHtml = `<html><head><meta charset="UTF-8"/></head><body><table border="1"><thead><tr>${
+        headers.map(h => `<th>${esc(h)}</th>`).join('')
+      }</tr></thead><tbody>${
+        rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
+      }</tbody></table></body></html>`;
+      downloadBlob(`daily-bills-${t}.xls`, '\uFEFF' + tableHtml, 'application/vnd.ms-excel;charset=utf-8;');
+      showToast('Daily Bills Excel (.xls) exported', '🧾');
+    }
+
+    function exportDailySettlementsExcel() {
+      const t = todayISO();
+      const headers = ['Settlement ID', 'Date', 'Bills Count', 'Income', 'Expenses', 'Net'];
+      const rows = settlements.map(s => [s.id, s.date, s.billsCount, s.income, s.expenses, s.net]);
+      const tableHtml = `<html><head><meta charset="UTF-8"/></head><body><table border="1"><thead><tr>${
+        headers.map(h => `<th>${esc(h)}</th>`).join('')
+      }</tr></thead><tbody>${
+        rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
+      }</tbody></table></body></html>`;
+      downloadBlob(`daily-settlements-${t}.xls`, '\uFEFF' + tableHtml, 'application/vnd.ms-excel;charset=utf-8;');
+      showToast('Daily Settlements Excel (.xls) exported', '⚡');
+    }
+
+    function applyBrandingToShell() {
+      const name = settings.cafeName || 'Chroma Cafe POS';
+      const tagline = settings.tagline || 'Vibrant Offline-First Suite';
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setText('sidebar-cafe-name', name);
+      setText('mobile-cafe-name', name);
+      setText('sidebar-cafe-tagline', tagline);
+      setText('inv-title', name);
+
+      const renderLogo = (id, fallback) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = settings.cafeLogo
+          ? `<img src="${settings.cafeLogo}" alt="Cafe Logo" class="w-full h-full object-cover" />`
+          : fallback;
+      };
+      renderLogo('sidebar-logo-box', '☕');
+      renderLogo('mobile-logo-box', '☕');
+
+      const op = settings.activeOperator;
+      document.getElementById('active-operator-label').textContent = op
+        ? `${op.name.split(' ')[0]} (${op.role})`
+        : 'Logged Out';
+    }
+
+    // Sign-In & Logout
+    function openSignInModal() {
+      const sel = document.getElementById('signin-user-select');
+      sel.innerHTML = users.map(u => `<option value="${escAttr(u.id)}">${esc(u.name)}</option>`).join('');
+      const logoEl = document.getElementById('signin-modal-logo');
+      const imgSrc = settings.signInLogo || settings.cafeLogo;
+      logoEl.innerHTML = imgSrc ? `<img src="${imgSrc}" alt="Sign-In Logo" class="w-full h-full object-cover" />` : '☕';
+      document.getElementById('signin-modal-cafe').textContent = settings.cafeName || 'Chroma Cafe POS';
+      document.getElementById('signin-pin-input').value = '';
+      const m = document.getElementById('signin-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeSignInModal() {
+      const m = document.getElementById('signin-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function confirmSignIn() {
+      const uid = document.getElementById('signin-user-select').value;
+      const pin = document.getElementById('signin-pin-input').value.trim();
+      const user = users.find(u => u.id === uid);
+      if (!user || user.pin !== pin) return showToast('Invalid operator PIN', '⚠️');
+      const role = roles.find(r => r.id === user.roleId);
+      settings.activeOperator = { id: user.id, name: user.name, role: role ? role.name : 'User' };
+      save(KEYS.SETTINGS, settings);
+      applyBrandingToShell();
+      closeSignInModal();
+      showToast(`Signed in as ${user.name}`);
+    }
+
+    function logoutOperator() {
+      const preservedGsheet = {
+        sheetId: settings.sheetId || embeddedGsheet.sheetId || '',
+        webhookUrl: settings.webhookUrl || embeddedGsheet.webhookUrl || '',
+        driveFolderId: settings.driveFolderId || embeddedGsheet.driveFolderId || '',
+        storeInvoicesInDrive: settings.storeInvoicesInDrive !== false
+      };
+      settings.activeOperator = null;
+      settings.sheetId = preservedGsheet.sheetId;
+      settings.webhookUrl = preservedGsheet.webhookUrl;
+      settings.driveFolderId = preservedGsheet.driveFolderId;
+      settings.storeInvoicesInDrive = preservedGsheet.storeInvoicesInDrive;
+      save(KEYS.SETTINGS, settings);
+      if (preservedGsheet.sheetId || preservedGsheet.webhookUrl || preservedGsheet.driveFolderId) {
+        embeddedGsheet = { ...embeddedGsheet, ...preservedGsheet, embeddedAt: embeddedGsheet.embeddedAt || new Date().toLocaleString('en-IN') };
+        save(KEYS.EMBEDDED_GSHEET, embeddedGsheet);
+      }
+      applyBrandingToShell();
+      openSignInModal();
+      showToast('Logged out (GSheet & Drive config stays embedded)', '🚪');
+    }
+
+    // =========================================================
+    // 4A. ADMIN PANEL: USERS & ROLES
+    // =========================================================
+    function switchAdminURTab(tab) {
+      document.getElementById('ur-panel-users').classList.toggle('hidden', tab !== 'users');
+      document.getElementById('ur-panel-roles').classList.toggle('hidden', tab !== 'roles');
+      document.getElementById('ur-tab-users').className = tab === 'users' ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 text-white' : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-700';
+      document.getElementById('ur-tab-roles').className = tab === 'roles' ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-pink-600 to-amber-500 text-white' : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-700';
+    }
+
+    function renderUsersAndRoles() {
+      const roleSelect = document.getElementById('user-role');
+      roleSelect.innerHTML = roles.map(r => `<option value="${escAttr(r.id)}">${esc(r.name)}</option>`).join('');
+
+      document.getElementById('admin-users-body').innerHTML = users.map(u => {
+        const r = roles.find(x => x.id === u.roleId);
+        return `
+          <tr>
+            <td class="py-2.5 pr-3 font-bold">${esc(u.name)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-500">${esc(u.username)}</td>
+            <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${esc(r ? r.name : 'Custom')}</span></td>
+            <td class="py-2.5 px-3 font-mono text-xs">${esc(u.pin)}</td>
+            <td class="py-2.5 pl-3 text-right space-x-2">
+              <button type="button" onclick="editUser('${escAttr(u.id)}')" class="text-xs font-bold text-indigo-600 hover:underline">Edit</button>
+              <button type="button" onclick="deleteUser('${escAttr(u.id)}')" class="text-xs font-bold text-rose-600 hover:underline">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('admin-roles-list').innerHTML = roles.map(r => {
+        const activePerms = Object.entries(r.perms || {}).filter(([, v]) => v).map(([k]) => k);
+        const isDefault = ['r-owner', 'r-cashier', 'r-manager'].includes(r.id);
+        return `
+          <div class="p-4 rounded-2xl border border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <p class="font-extrabold text-slate-900">${esc(r.name)}</p>
+              <div class="flex flex-wrap gap-1 mt-1.5">
+                ${activePerms.map(p => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">${esc(p)}</span>`).join('')}
+              </div>
+            </div>
+            <div class="space-x-2 shrink-0">
+              <button type="button" onclick="editRole('${escAttr(r.id)}')" class="text-xs font-bold text-indigo-600 hover:underline">Edit</button>
+              ${!isDefault ? `<button type="button" onclick="deleteRole('${escAttr(r.id)}')" class="text-xs font-bold text-rose-600 hover:underline">Delete</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveUser() {
+      const id = document.getElementById('edit-user-id').value;
+      const name = document.getElementById('user-name').value.trim();
+      const username = document.getElementById('user-email').value.trim();
+      const roleId = document.getElementById('user-role').value;
+      const pin = (document.getElementById('user-pin').value || '0000').trim();
+      if (!name || !username) return showToast('Enter name & username', '⚠️');
+      if (id) users = users.map(u => u.id === id ? { ...u, name, username, roleId, pin } : u);
+      else users.push({ id: 'u-' + Date.now(), name, username, roleId, pin });
+      save(KEYS.USERS, users);
+      resetUserForm();
+      renderUsersAndRoles();
+      showToast('User saved');
+    }
+
+    function editUser(id) {
+      const u = users.find(x => x.id === id);
+      if (!u) return;
+      document.getElementById('edit-user-id').value = u.id;
+      document.getElementById('user-name').value = u.name;
+      document.getElementById('user-email').value = u.username;
+      document.getElementById('user-role').value = u.roleId;
+      document.getElementById('user-pin').value = u.pin;
+    }
+
+    function deleteUser(id) {
+      if (users.length <= 1) return showToast('At least one user required', '⚠️');
+      users = users.filter(x => x.id !== id);
+      save(KEYS.USERS, users);
+      renderUsersAndRoles();
+      showToast('User deleted');
+    }
+
+    function resetUserForm() {
+      document.getElementById('edit-user-id').value = '';
+      document.getElementById('user-name').value = '';
+      document.getElementById('user-email').value = '';
+      document.getElementById('user-pin').value = '';
+    }
+
+    function saveRole() {
+      const id = document.getElementById('edit-role-id').value;
+      const name = document.getElementById('role-name').value.trim();
+      if (!name) return showToast('Enter role name', '⚠️');
+      const perms = {
+        dashboard: document.getElementById('perm-dashboard').checked,
+        billing: document.getElementById('perm-billing').checked,
+        settle: document.getElementById('perm-settle').checked,
+        settings: document.getElementById('perm-settings').checked,
+        admin: document.getElementById('perm-admin').checked,
+        database: document.getElementById('perm-database').checked
+      };
+      if (id) roles = roles.map(r => r.id === id ? { ...r, name, perms } : r);
+      else roles.push({ id: 'r-' + Date.now(), name, perms });
+      save(KEYS.ROLES, roles);
+      resetRoleForm();
+      renderUsersAndRoles();
+      showToast('Role saved');
+    }
+
+    function editRole(id) {
+      const r = roles.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('edit-role-id').value = r.id;
+      document.getElementById('role-name').value = r.name;
+      Object.entries(r.perms || {}).forEach(([k, v]) => {
+        const cb = document.getElementById('perm-' + k);
+        if (cb) cb.checked = !!v;
+      });
+    }
+
+    function deleteRole(id) {
+      roles = roles.filter(x => x.id !== id);
+      save(KEYS.ROLES, roles);
+      renderUsersAndRoles();
+      showToast('Role deleted');
+    }
+
+    function resetRoleForm() {
+      document.getElementById('edit-role-id').value = '';
+      document.getElementById('role-name').value = '';
+      ['dashboard', 'billing', 'settle', 'settings', 'admin', 'database'].forEach(k => {
+        document.getElementById('perm-' + k).checked = false;
+      });
+    }
+
+    // =========================================================
+    // 4B. DATABASE (GSHEET + DRIVE + EXCEL/CSV/JSON)
+    // =========================================================
+    function switchDbTab(tab) {
+      document.getElementById('db-panel-gsheet').classList.toggle('hidden', tab !== 'gsheet');
+      document.getElementById('db-panel-io').classList.toggle('hidden', tab !== 'io');
+      document.getElementById('db-tab-gsheet').className = tab === 'gsheet' ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 text-white' : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-700';
+      document.getElementById('db-tab-io').className = tab === 'io' ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-pink-600 text-white' : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-700';
+    }
+
+    function renderDatabaseUI() {
+      const sheetId = settings.sheetId || embeddedGsheet.sheetId || '';
+      const webhookUrl = settings.webhookUrl || embeddedGsheet.webhookUrl || '';
+      const driveFolderId = settings.driveFolderId || embeddedGsheet.driveFolderId || '';
+      document.getElementById('gsheet-sheet-id').value = sheetId;
+      document.getElementById('gsheet-webhook-url').value = webhookUrl;
+      document.getElementById('gsheet-drive-folder-id').value = driveFolderId;
+      document.getElementById('gsheet-drive-enabled').checked = settings.storeInvoicesInDrive !== false;
+      if (sheetId) showOptionalSheetId = true;
+      syncSheetIdVisibility();
+      document.getElementById('db-sync-status').textContent = settings.lastSync ? `Last Sync: ${settings.lastSync}` : `Queue: ${syncQueue.length} pending`;
+      const embedBadge = document.getElementById('gsheet-embed-badge');
+      if (embedBadge) {
+        embedBadge.textContent = embeddedGsheet.embeddedAt
+          ? `📌 Embedded Config Active (since ${embeddedGsheet.embeddedAt}) — persists across logout`
+          : '💡 Tip: Click "Embed Config" to lock Web App URL & Drive folder across logouts.';
+      }
+      const codeEl = document.getElementById('apps-script-code');
+      if (codeEl) {
+        codeEl.textContent = getAppsScriptCode();
+        codeEl.classList.toggle('hidden', !isAppsScriptVisible);
+      }
+      const toggleBtn = document.getElementById('toggle-apps-script-btn');
+      if (toggleBtn) toggleBtn.textContent = isAppsScriptVisible ? '🙈 Hide Script' : '👁️ Show Script';
+      renderGsheetPreview(activeGsheetPreviewTab);
+    }
+
+    function toggleSheetIdField() {
+      showOptionalSheetId = !showOptionalSheetId;
+      syncSheetIdVisibility();
+    }
+
+    function syncSheetIdVisibility() {
+      const wrap = document.getElementById('gsheet-sheet-id-wrap');
+      const guide = document.getElementById('gsheet-sheet-id-guide');
+      const urlInput = document.getElementById('gsheet-webhook-url');
+      const btn = document.getElementById('toggle-sheet-id-btn');
+      if (wrap) wrap.classList.toggle('hidden', !showOptionalSheetId);
+      if (guide) guide.classList.toggle('hidden', !showOptionalSheetId);
+      if (urlInput) {
+        urlInput.className = showOptionalSheetId
+          ? 'md:col-span-1 px-4 py-2.5 rounded-2xl border border-slate-200 text-sm'
+          : 'md:col-span-2 px-4 py-2.5 rounded-2xl border border-slate-200 text-sm';
+      }
+      if (btn) btn.textContent = showOptionalSheetId ? 'Hide Sheet ID' : '+ Show Sheet ID (Optional)';
+    }
+
+    function toggleAppsScriptVisibility() {
+      isAppsScriptVisible = !isAppsScriptVisible;
+      const codeEl = document.getElementById('apps-script-code');
+      const toggleBtn = document.getElementById('toggle-apps-script-btn');
+      if (codeEl) {
+        codeEl.textContent = getAppsScriptCode();
+        codeEl.classList.toggle('hidden', !isAppsScriptVisible);
+      }
+      if (toggleBtn) toggleBtn.textContent = isAppsScriptVisible ? '🙈 Hide Script' : '👁️ Show Script';
+    }
+
+    function getAppsScriptCode() {
+  const sheetId = (settings.sheetId || '').trim();
+  const defaultDriveFolder = (settings.driveFolderId || '').trim();
+  const openLine = sheetId
+    ? `const ss = SpreadsheetApp.openById('${sheetId}');`
+    : 'const ss = SpreadsheetApp.getActiveSpreadsheet();';
+  return `function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, service: 'CafePOS' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getOrCreateSheet_(ss, name, headers) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    if (headers && headers.length) sh.appendRow(headers);
+  }
+  return sh;
+}
+
+function doPost(e) {
+  ${openLine}
+  const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  const queue = Array.isArray(body.queue) ? body.queue : [];
+  const logSheet = getOrCreateSheet_(ss, 'SyncQueue', ['SyncedAt', 'QueueId', 'Type', 'PayloadJson', 'DrivePdfUrl']);
+  const billsSheet = getOrCreateSheet_(ss, 'Bills', ['SyncedAt', 'BillId', 'Token', 'Date', 'Time', 'Mode', 'Items', 'Subtotal', 'GST', 'Discount', 'Total', 'DrivePdfUrl']);
+  const expensesSheet = getOrCreateSheet_(ss, 'Expenses', ['SyncedAt', 'ExpenseId', 'Title', 'Category', 'Date', 'Amount']);
+  const settlementsSheet = getOrCreateSheet_(ss, 'Settlements', ['SyncedAt', 'SettlementId', 'Date', 'BillsCount', 'Income', 'Expenses', 'Net']);
+  const snapshotsSheet = getOrCreateSheet_(ss, 'Snapshots', ['SyncedAt', 'Date', 'BillsCount', 'ExpensesCount']);
+  const defaultFolderId = '${defaultDriveFolder}';
+
+  queue.forEach(item => {
+    const now = new Date();
+    const payload = item.payload || {};
+    let driveUrl = '';
+    if (item.type === 'bill') {
+      if (payload.storeInDrive !== false) {
+        driveUrl = saveInvoiceToDrive_(payload, payload.driveFolderId || defaultFolderId);
+      }
+      const itemsText = Array.isArray(payload.items)
+        ? payload.items.map(i => (i.name || '') + ' x' + (i.qty || 1)).join('; ')
+        : '';
+      billsSheet.appendRow([
+        now, payload.id || '', payload.token || '', payload.date || '', payload.time || '',
+        payload.mode || '', itemsText, payload.subtotal || 0, payload.gst || 0,
+        payload.discount || 0, payload.total || 0, driveUrl
+      ]);
+    } else if (item.type === 'expense') {
+      expensesSheet.appendRow([
+        now, payload.id || '', payload.title || '', payload.category || '', payload.date || '', payload.amount || 0
+      ]);
+    } else if (item.type === 'settlement') {
+      settlementsSheet.appendRow([
+        now, payload.id || '', payload.date || '', payload.billsCount || 0,
+        payload.income || 0, payload.expenses || 0, payload.net || 0
+      ]);
+    } else if (item.type === 'snapshot') {
+      snapshotsSheet.appendRow([
+        now, payload.date || '', payload.billsCount || 0, payload.expensesCount || 0
+      ]);
+    }
+    logSheet.appendRow([now, item.id || '', item.type || '', JSON.stringify(payload), driveUrl]);
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, synced: queue.length }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function saveInvoiceToDrive_(invoice, rootFolderId) {
+  const hasExplicitFolder = Boolean(rootFolderId);
+  const root = hasExplicitFolder ? DriveApp.getFolderById(rootFolderId) : DriveApp.getRootFolder();
+  const baseParent = hasExplicitFolder ? root : getOrCreateSubfolder_(root, 'Cafe Invoices');
+  const dateFolderName = invoice.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  const dayFolder = getOrCreateSubfolder_(baseParent, dateFolderName);
+  const baseName = (invoice.id || 'INVOICE') + '_' + (invoice.token || 'TB');
+  const items = Array.isArray(invoice.items) ? invoice.items : [];
+  const rowsHtml = items.map(i =>
+    '<tr><td>' + escapeHtml_(i.name) + '</td><td style="text-align:center">' + (i.qty || 1) + '</td><td style="text-align:right">₹' + ((i.price || 0) * (i.qty || 1)) + '</td></tr>'
+  ).join('');
+  const html = '<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;padding:16px">' +
+    '<h2 style="margin:0 0 6px">Invoice ' + escapeHtml_(invoice.id || '') + '</h2>' +
+    '<div>Token: ' + escapeHtml_(invoice.token || '') + ' | Date: ' + escapeHtml_(dateFolderName) + ' | Time: ' + escapeHtml_(invoice.time || '') + '</div>' +
+    '<table border="1" cellspacing="0" cellpadding="6" style="width:100%;margin-top:12px;border-collapse:collapse">' +
+    '<thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+    '<p style="margin-top:12px">Subtotal: ₹' + (invoice.subtotal || 0) + ' | GST: ₹' + (invoice.gst || 0) + ' | Discount: ₹' + (invoice.discount || 0) + '</p>' +
+    '<h3>Total: ₹' + (invoice.total || 0) + '</h3></body></html>';
+  const pdfBlob = Utilities.newBlob(html, 'text/html', baseName + '.html').getAs('application/pdf').setName(baseName + '.pdf');
+  const file = dayFolder.createFile(pdfBlob);
+  return file.getUrl();
+}
+
+function escapeHtml_(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function getOrCreateSubfolder_(parent, name) {
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}`;
+    }
+
+    function copyAppsScript() {
+      const code = getAppsScriptCode();
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Apps Script copied to clipboard!', '📋');
+      } catch {
+        showToast('Copy failed — select code manually', '⚠️');
+      }
+    }
+
+    function downloadAppsScript() {
+      downloadBlob('cafe-pos-apps-script.gs', getAppsScriptCode(), 'text/plain;charset=utf-8;');
+      showToast('Downloaded cafe-pos-apps-script.gs', '⬇️');
+    }
+
+    function saveGsheetSettings() {
+      settings.sheetId = document.getElementById('gsheet-sheet-id').value.trim();
+      settings.webhookUrl = document.getElementById('gsheet-webhook-url').value.trim();
+      settings.driveFolderId = document.getElementById('gsheet-drive-folder-id').value.trim();
+      settings.storeInvoicesInDrive = document.getElementById('gsheet-drive-enabled').checked;
+      save(KEYS.SETTINGS, settings);
+      showToast('GSheet & Drive config saved');
+    }
+
+    function embedGsheetConfig() {
+      const sheetId = document.getElementById('gsheet-sheet-id').value.trim();
+      const webhookUrl = document.getElementById('gsheet-webhook-url').value.trim();
+      const driveFolderId = document.getElementById('gsheet-drive-folder-id').value.trim();
+      const storeInvoicesInDrive = document.getElementById('gsheet-drive-enabled').checked;
+      settings.sheetId = sheetId;
+      settings.webhookUrl = webhookUrl;
+      settings.driveFolderId = driveFolderId;
+      settings.storeInvoicesInDrive = storeInvoicesInDrive;
+      embeddedGsheet = {
+        sheetId,
+        webhookUrl,
+        driveFolderId,
+        storeInvoicesInDrive,
+        embeddedAt: new Date().toLocaleString('en-IN')
+      };
+      save(KEYS.SETTINGS, settings);
+      save(KEYS.EMBEDDED_GSHEET, embeddedGsheet);
+      renderDatabaseUI();
+      showToast('GSheet, Apps Script URL & Drive folder embedded for logouts!', '📌');
+    }
+
+    function disconnectGsheetConfig() {
+      settings.sheetId = '';
+      settings.webhookUrl = '';
+      settings.driveFolderId = '';
+      settings.lastSync = null;
+      embeddedGsheet = {
+        sheetId: '',
+        webhookUrl: '',
+        driveFolderId: '',
+        storeInvoicesInDrive: settings.storeInvoicesInDrive !== false,
+        embeddedAt: null
+      };
+      save(KEYS.SETTINGS, settings);
+      save(KEYS.EMBEDDED_GSHEET, embeddedGsheet);
+      renderDatabaseUI();
+      showToast('Disconnected & cleared embedded GSheet, App ID, and Drive folder.', '🔌');
+    }
+
+    function enqueueSnapshotSync() {
+      enqueueSync('snapshot', { date: todayISO(), billsCount: bills.length, expensesCount: expenses.length });
+      showToast('Snapshot added to offline queue');
+      renderDatabaseUI();
+    }
+
+    async function syncOfflineQueue() {
+  updateNetworkUI();
+  if (!syncQueue.length) return showToast('Sync queue is already empty', '✅');
+  if (!navigator.onLine) return showToast('Offline — changes safely kept in local queue', '📡');
+  const webhookUrl = (settings.webhookUrl || '').trim();
+  if (!webhookUrl) {
+    return showToast('Add Apps Script Web App URL (/exec) first', '⚠️');
+  }
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(webhookUrl)) {
+    showToast('Check URL: must end with /exec', '⚠️');
+  }
+  try {
+    await fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ queue: syncQueue })
+    });
+    const syncedCount = syncQueue.length;
+    syncQueue = [];
+    save(KEYS.QUEUE, syncQueue);
+    settings.lastSync = new Date().toLocaleTimeString('en-IN') + ' (Sent ' + syncedCount + ')';
+    save(KEYS.SETTINGS, settings);
+    updateNetworkUI();
+    renderDatabaseUI();
+    showToast(`Sent ${syncedCount} item(s) — verify SyncQueue tab in Google Sheet`);
+  } catch {
+    showToast('Sync failed — kept in queue', '⚠️');
+  }
+}
+
+    function renderGsheetPreview(tab) {
+      activeGsheetPreviewTab = tab;
+      const box = document.getElementById('gsheet-table-preview');
+      if (!box) return;
+      if (tab === 'bills') {
+        box.innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-3">ID</th><th class="p-3">Token</th><th class="p-3">Date</th><th class="p-3 text-right">Total</th></tr></thead><tbody class="divide-y">${bills.map(b => `<tr><td class="p-3 font-bold">${esc(b.id)}</td><td class="p-3">${esc(b.token)}</td><td class="p-3">${esc(b.date)}</td><td class="p-3 text-right font-bold">${esc(b.total)}</td></tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Empty</td></tr>'}</tbody></table>`;
+      } else if (tab === 'expenses') {
+        box.innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-3">ID</th><th class="p-3">Title</th><th class="p-3">Category</th><th class="p-3 text-right">Amount</th></tr></thead><tbody class="divide-y">${expenses.map(e => `<tr><td class="p-3 font-bold">${esc(e.id)}</td><td class="p-3">${esc(e.title)}</td><td class="p-3">${esc(e.category)}</td><td class="p-3 text-right font-bold">${esc(e.amount)}</td></tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Empty</td></tr>'}</tbody></table>`;
+      } else if (tab === 'settlements') {
+        box.innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-3">ID</th><th class="p-3">Date</th><th class="p-3 text-right">Income</th><th class="p-3 text-right">Expenses</th><th class="p-3 text-right">Net</th></tr></thead><tbody class="divide-y">${settlements.map(s => `<tr><td class="p-3 font-bold">${esc(s.id)}</td><td class="p-3">${esc(s.date)}</td><td class="p-3 text-right">${esc(s.income)}</td><td class="p-3 text-right">${esc(s.expenses)}</td><td class="p-3 text-right font-extrabold">${esc(s.net)}</td></tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">No settlements yet</td></tr>'}</tbody></table>`;
+      } else {
+        box.innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-3">Name</th><th class="p-3">Username</th><th class="p-3">PIN</th></tr></thead><tbody class="divide-y">${users.map(u => `<tr><td class="p-3 font-bold">${esc(u.name)}</td><td class="p-3">${esc(u.username)}</td><td class="p-3">${esc(u.pin)}</td></tr>`).join('')}</tbody></table>`;
+      }
+    }
+
+    function downloadBlob(name, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportExcel(kind) {
+      let headers = [];
+      let rows = [];
+      if (kind === 'bills') {
+        headers = ['ID', 'Token', 'Date', 'Time', 'Mode', 'Total'];
+        rows = bills.map(b => [b.id, b.token, b.date, b.time, b.mode, b.total]);
+      } else if (kind === 'expenses') {
+        headers = ['ID', 'Title', 'Category', 'Date', 'Amount'];
+        rows = expenses.map(e => [e.id, e.title, e.category, e.date, e.amount]);
+      } else {
+        headers = ['ID', 'Name', 'Category', 'Price', 'Emoji'];
+        rows = menu.map(m => [m.id, m.name, m.category, m.price, m.emoji]);
+      }
+      const tableHtml = `<html><head><meta charset="UTF-8"/></head><body><table border="1"><thead><tr>${
+        headers.map(h => `<th>${esc(h)}</th>`).join('')
+      }</tr></thead><tbody>${
+        rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
+      }</tbody></table></body></html>`;
+      downloadBlob(`${kind}-${todayISO()}.xls`, '\uFEFF' + tableHtml, 'application/vnd.ms-excel;charset=utf-8;');
+      showToast(`${kind.toUpperCase()} Excel (.xls) exported`, '📊');
+    }
+
+    function exportFullJSON() {
+      downloadBlob(`cafe-backup-${todayISO()}.json`, JSON.stringify({ settings, menu, bills, expenses, settlements, users, roles }, null, 2), 'application/json');
+      showToast('Full JSON backup exported');
+    }
+
+    async function handleImportFile() {
+      const input = document.getElementById('import-file-input');
+      const file = input.files?.[0];
+      if (!file) return showToast('Select an Excel, CSV, or JSON file first', '⚠️');
+      const text = await file.text();
+      try {
+        const lower = file.name.toLowerCase();
+        if (lower.endsWith('.json')) {
+          const data = JSON.parse(text);
+          if (Array.isArray(data.menu)) menu = data.menu;
+          if (Array.isArray(data.bills)) bills = [...bills, ...data.bills];
+          if (Array.isArray(data.expenses)) expenses = [...expenses, ...data.expenses];
+          if (Array.isArray(data.users)) users = data.users;
+          if (Array.isArray(data.roles)) roles = data.roles;
+          save(KEYS.MENU, menu); save(KEYS.BILLS, bills); save(KEYS.EXPENSES, expenses); save(KEYS.USERS, users); save(KEYS.ROLES, roles);
+          showToast('JSON backup imported!');
+        } else if (lower.endsWith('.xls') || lower.endsWith('.xlsx') || text.includes('<table')) {
+          const doc = new DOMParser().parseFromString(text, 'text/html');
+          const trs = [...doc.querySelectorAll('tbody tr')];
+          let count = 0;
+          trs.forEach(tr => {
+            const tds = [...tr.querySelectorAll('td')].map(td => td.textContent.trim());
+            const name = tds[1] || tds[0];
+            const category = tds[2] || 'Snacks';
+            const price = Number(tds[3] || tds[2]);
+            const emoji = tds[4] || '☕';
+            if (name && price > 0) {
+              menu.push({ id: 'xls-' + Date.now() + Math.random(), name, category, price, emoji, available: true });
+              count++;
+            }
+          });
+          save(KEYS.MENU, menu);
+          showToast(`Imported ${count} items from Excel!`);
+        } else {
+          showToast('Please select an Excel (.xls/.xlsx) or JSON file', '⚠️');
+        }
+        renderDashboard();
+      } catch {
+        showToast('Invalid file format', '⚠️');
+      }
+    }
+
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function escAttr(s) { return String(s ?? '').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+    window.addEventListener('online', () => {
+      updateNetworkUI();
+      showToast('Back online — ready to sync', '🌐');
+      if (settings.autoSync !== false && syncQueue.length) syncOfflineQueue();
+    });
+    window.addEventListener('offline', () => { updateNetworkUI(); showToast('Offline mode active — local billing enabled', '📡'); });
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('sidebar-date').textContent = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      applyBrandingToShell();
+      document.getElementById('inv-gst').checked = !!settings.gstEnabled;
+      document.getElementById('inv-token-input').value = (settings.tokenPrefix || 'TB-') + '01';
+      updateNetworkUI();
+      configureAutoSyncTimer();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
